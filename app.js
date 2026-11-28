@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.28';
+const APP_VERSION = '2.29.29';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-11-21'
+// VIDEO_LIST_UPDATED = '2026-11-29'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15620,9 +15620,9 @@ const VIDEOS = [
   { id: 'EokMz0pxlSc', title: 'iPhone Duo Review: It\'s Got PROBLEMS...', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=EokMz0pxlSc', reason: 'TechSauce reviews the new iPhone Duo and the problems he found with it.' },
   { id: 'HZ9xL8Qz8lU', title: 'DJI OSMO POCKET 4P MAKES MY JOB TOO EASY 🤣', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=HZ9xL8Qz8lU', reason: 'TechSauce tries out DJI’s new Osmo Pocket 4P pocket camera.' },
   { id: '_b2KoLUPtog', title: 'Vacuum and mop at the same time!', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=_b2KoLUPtog', reason: 'PB Tech shows a vacuum that mops the floor at the same time.' },
-  { id: 'hbGkK4VgU60', title: 'Spring Jobs for Root Crops, Fruit Trees and Tomatoes | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=hbGkK4VgU60', reason: 'Spring jobs for root crops, fruit trees and tomatoes, well timed for a New Zealand spring.' },
+  { id: '2NhHgh5eTEo', title: 'Prep Your Garden Before You Go Away This Summer | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=2NhHgh5eTEo', reason: 'Gardening Australia on getting your garden ready before you go away this summer.' },
   { id: 'CkAg3RLv1-E', title: 'Top Tips for Citrus Success! | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=CkAg3RLv1-E', reason: 'Gardening Australia’s top tips for healthier citrus trees.' },
-  { id: 'kK-8suaOaP0', title: 'What to plant in November - Subtropical Australia', channel: 'Love of Dirt', category: 'garden', url: 'https://www.youtube.com/watch?v=kK-8suaOaP0', reason: 'What to plant in November in a warm subtropical climate, a good match for Northland gardens.' },
+  { id: 'hcKbf9z8WzE', title: 'Summer gardening tasks you should not skip | Gardening 101 | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=hcKbf9z8WzE', reason: 'Gardening Australia’s summer gardening tasks you should not skip, as New Zealand heads into summer.' },
   { id: 'M8T7lLChcVA', title: 'Chop and Prop: Make cuttings as you prune! | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=M8T7lLChcVA', reason: 'Gardening Australia shows how to turn your spring pruning offcuts into new plants from cuttings.' },
   { id: '9_l_xMvI7YY', title: 'Planning feels productive, but it\'s not', channel: 'Ali Abdaal', category: 'time', url: 'https://www.youtube.com/watch?v=9_l_xMvI7YY', reason: 'Ali Abdaal on why planning can feel like progress when it isn’t, and what to do instead.' },
   { id: 'BNRfzI6E1Es', title: 'Brutally Honest Advice About Productivity in 26 Minutes', channel: 'Ali Abdaal', category: 'time', url: 'https://www.youtube.com/watch?v=BNRfzI6E1Es', reason: 'Ali Abdaal’s straight-talking productivity advice, all in 26 minutes.' },
@@ -16511,50 +16511,50 @@ function videoWall(list) {
 function vwFeature(id, title) { vFeatId = id; stopInlineVideo(); render(); try { const w = document.getElementById('videowall'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } setTimeout(() => playInlineVideo(id, title), 60); }
 
 /* ================= TOP 40 ================= */
-// New Zealand Official Top 40 singles, chart week 20 to 26 November 2026.
+// New Zealand Official Top 40 singles, chart week 27 November to 3 December 2026.
 // Listed as of this date. Only songs with an official video that resolved on YouTube.
-const TOP40_UPDATED = '2026-11-21';
+const TOP40_UPDATED = '2026-11-29';
 const TOP40 = [
   { rank: 1, id: '8g25GeJgxgs', title: 'Babydoll', artist: 'Jamie Miller', url: 'https://www.youtube.com/watch?v=8g25GeJgxgs' },
   { rank: 2, id: 'oIv_Y2RPQ_A', title: 'Man I Need', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=oIv_Y2RPQ_A' },
   { rank: 3, id: 'nUsrYVxrDwI', title: "Choosin' Texas", artist: 'Ella Langley', url: 'https://www.youtube.com/watch?v=nUsrYVxrDwI' },
   { rank: 4, id: '3triLkS0nq4', title: 'Rein Me In', artist: 'Sam Fender feat. Olivia Dean', url: 'https://www.youtube.com/watch?v=3triLkS0nq4' },
   { rank: 5, id: 'DLV8FpyxZPQ', title: 'Stop The Wedding!', artist: 'Ashe', url: 'https://www.youtube.com/watch?v=DLV8FpyxZPQ' },
-  { rank: 6, id: 'DPEodkHzH-s', title: 'Housewife', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=DPEodkHzH-s' },
-  { rank: 7, id: '3sB4Iv_tM7U', title: 'Nicole Kidman', artist: 'ADÉLA', url: 'https://www.youtube.com/watch?v=3sB4Iv_tM7U' },
-  { rank: 8, id: '3sur4BmjQt8', title: 'So Easy (To Fall In Love)', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=3sur4BmjQt8' },
-  { rank: 9, id: 'Xh0GyxWgKPs', title: 'Boston', artist: 'STELLA LEFTY', url: 'https://www.youtube.com/watch?v=Xh0GyxWgKPs' },
-  { rank: 10, id: 'B452TVVco2Q', title: 'Great Expectation', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=B452TVVco2Q' },
-  { rank: 11, id: 'ofywN3NgGqY', title: "My Body Isn't Ready", artist: 'sombr', url: 'https://www.youtube.com/watch?v=ofywN3NgGqY' },
-  { rank: 12, id: 'lrS1LC2cu-U', title: 'A Couple Minutes', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=lrS1LC2cu-U' },
+  { rank: 6, id: '5dPwBWvmcbQ', title: 'Flower In A Hurricane', artist: 'Justice feat. Tame Impala, SZA And King Gizzard And The Lizard Wizard', url: 'https://www.youtube.com/watch?v=5dPwBWvmcbQ' },
+  { rank: 7, id: 'DPEodkHzH-s', title: 'Housewife', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=DPEodkHzH-s' },
+  { rank: 8, id: '3sB4Iv_tM7U', title: 'Nicole Kidman', artist: 'ADÉLA', url: 'https://www.youtube.com/watch?v=3sB4Iv_tM7U' },
+  { rank: 9, id: '3sur4BmjQt8', title: 'So Easy (To Fall In Love)', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=3sur4BmjQt8' },
+  { rank: 10, id: 'ofywN3NgGqY', title: "My Body Isn't Ready", artist: 'sombr', url: 'https://www.youtube.com/watch?v=ofywN3NgGqY' },
+  { rank: 11, id: 'Xh0GyxWgKPs', title: 'Boston', artist: 'STELLA LEFTY', url: 'https://www.youtube.com/watch?v=Xh0GyxWgKPs' },
+  { rank: 12, id: 'B452TVVco2Q', title: 'Great Expectation', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=B452TVVco2Q' },
   { rank: 13, id: '0ijm2Xui5N8', title: "Ain't In LA", artist: 'ADÉLA', url: 'https://www.youtube.com/watch?v=0ijm2Xui5N8' },
-  { rank: 14, id: 'VI0NDsh2b8k', title: 'Nice To Each Other', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=VI0NDsh2b8k' },
-  { rank: 15, id: 'B402rKl4bUg', title: 'The Cure', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=B402rKl4bUg' },
-  { rank: 16, id: 'Rt9tW3cMLhI', title: 'stupid song', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=Rt9tW3cMLhI' },
-  { rank: 17, id: 'gsZauX8gwxo', title: 'expectations', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=gsZauX8gwxo' },
-  { rank: 18, id: 'rK5TyISxZ_M', title: 'WHERE IS MY HUSBAND!', artist: 'RAYE', url: 'https://www.youtube.com/watch?v=rK5TyISxZ_M' },
-  { rank: 19, id: 'bT9pjCnIA-c', title: 'No Broke Boys', artist: 'Tinashe And Disco Lines', url: 'https://www.youtube.com/watch?v=bT9pjCnIA-c' },
-  { rank: 20, id: 'n7QlUH0zrPg', title: "Movin' To The Sun", artist: 'HUGEL, Imael Angel And Ultra Naté', url: 'https://www.youtube.com/watch?v=n7QlUH0zrPg' },
-  { rank: 21, id: 'mQezde_qeXw', title: 'Homewrecker', artist: 'sombr', url: 'https://www.youtube.com/watch?v=mQezde_qeXw' },
-  { rank: 22, id: 'EZOiy1-cnxM', title: 'Material Lover', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=EZOiy1-cnxM' },
-  { rank: 23, id: 'uvY8fdgezLQ', title: 'Midnight Sun', artist: 'Zara Larsson', url: 'https://www.youtube.com/watch?v=uvY8fdgezLQ' },
+  { rank: 14, id: 'lrS1LC2cu-U', title: 'A Couple Minutes', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=lrS1LC2cu-U' },
+  { rank: 15, id: 'VI0NDsh2b8k', title: 'Nice To Each Other', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=VI0NDsh2b8k' },
+  { rank: 16, id: 'B402rKl4bUg', title: 'The Cure', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=B402rKl4bUg' },
+  { rank: 17, id: 'bT9pjCnIA-c', title: 'No Broke Boys', artist: 'Tinashe And Disco Lines', url: 'https://www.youtube.com/watch?v=bT9pjCnIA-c' },
+  { rank: 18, id: 'Rt9tW3cMLhI', title: 'stupid song', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=Rt9tW3cMLhI' },
+  { rank: 19, id: 'n7QlUH0zrPg', title: "Movin' To The Sun", artist: 'HUGEL, Imael Angel And Ultra Naté', url: 'https://www.youtube.com/watch?v=n7QlUH0zrPg' },
+  { rank: 20, id: 'uvY8fdgezLQ', title: 'Midnight Sun', artist: 'Zara Larsson', url: 'https://www.youtube.com/watch?v=uvY8fdgezLQ' },
+  { rank: 21, id: 'rK5TyISxZ_M', title: 'WHERE IS MY HUSBAND!', artist: 'RAYE', url: 'https://www.youtube.com/watch?v=rK5TyISxZ_M' },
+  { rank: 22, id: 'mQezde_qeXw', title: 'Homewrecker', artist: 'sombr', url: 'https://www.youtube.com/watch?v=mQezde_qeXw' },
+  { rank: 23, id: 'gsZauX8gwxo', title: 'expectations', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=gsZauX8gwxo' },
   { rank: 24, id: 'mh4AQkw4Jjc', title: 'Self Aware', artist: 'Temper City', url: 'https://www.youtube.com/watch?v=mh4AQkw4Jjc' },
-  { rank: 25, id: 'xnP7qKxwzjg', title: 'Dracula', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=xnP7qKxwzjg' },
-  { rank: 26, id: 'cZgUiR31m-Y', title: '12 To 12', artist: 'sombr', url: 'https://www.youtube.com/watch?v=cZgUiR31m-Y' },
-  { rank: 27, id: '5dPwBWvmcbQ', title: 'Flower In A Hurricane', artist: 'Justice feat. Tame Impala, SZA And King Gizzard And The Lizard Wizard', url: 'https://www.youtube.com/watch?v=5dPwBWvmcbQ' },
-  { rank: 28, id: 'M4qX5wzx-wY', title: 'Coming Up Roses', artist: 'Harry Styles', url: 'https://www.youtube.com/watch?v=M4qX5wzx-wY' },
-  { rank: 29, id: '6kLEQi0u5rA', title: 'Baby Steps', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=6kLEQi0u5rA' },
-  { rank: 30, id: 's3a4OQR-10M', title: 'Loser', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=s3a4OQR-10M' },
-  { rank: 31, id: 'mrV8kK5t0V8', title: 'I Just Might', artist: 'Bruno Mars', url: 'https://www.youtube.com/watch?v=mrV8kK5t0V8' },
-  { rank: 32, id: 'UaNGtgYwSsU', title: 'Islands In The Stream', artist: 'Kenny Rogers And Dolly Parton', url: 'https://www.youtube.com/watch?v=UaNGtgYwSsU' },
-  { rank: 33, id: 'KFMYx1TibeQ', title: 'Folded', artist: 'Kehlani', url: 'https://www.youtube.com/watch?v=KFMYx1TibeQ' },
-  { rank: 34, id: 'Dg47eNL_Usw', title: 'Be Her', artist: 'Ella Langley', url: 'https://www.youtube.com/watch?v=Dg47eNL_Usw' },
-  { rank: 35, id: 'yebNIHKAC4A', title: 'Golden', artist: 'KPop Demon Hunters Cast', url: 'https://www.youtube.com/watch?v=yebNIHKAC4A' },
-  { rank: 36, id: '5RNy_1odv20', title: 'Die On This Hill', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=5RNy_1odv20' },
-  { rank: 37, id: 'TR3toShBdvk', title: 'Orbiter', artist: 'Noah Kahan', url: 'https://www.youtube.com/watch?v=TR3toShBdvk' },
-  { rank: 38, id: 'msGuqelopMA', title: 'DAISIES', artist: 'Justin Bieber', url: 'https://www.youtube.com/watch?v=msGuqelopMA' },
-  { rank: 39, id: 'SOJpE1KMUbo', title: 'Raindance', artist: 'Dave feat. Tems', url: 'https://www.youtube.com/watch?v=SOJpE1KMUbo' },
-  { rank: 40, id: 'uxIjDwmc3uU', title: 'Let Alone The One You Love', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=uxIjDwmc3uU' }
+  { rank: 25, id: 'cZgUiR31m-Y', title: '12 To 12', artist: 'sombr', url: 'https://www.youtube.com/watch?v=cZgUiR31m-Y' },
+  { rank: 26, id: 'xnP7qKxwzjg', title: 'Dracula', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=xnP7qKxwzjg' },
+  { rank: 27, id: 'EZOiy1-cnxM', title: 'Material Lover', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=EZOiy1-cnxM' },
+  { rank: 28, id: 'KFMYx1TibeQ', title: 'Folded', artist: 'Kehlani', url: 'https://www.youtube.com/watch?v=KFMYx1TibeQ' },
+  { rank: 29, id: 'Dg47eNL_Usw', title: 'Be Her', artist: 'Ella Langley', url: 'https://www.youtube.com/watch?v=Dg47eNL_Usw' },
+  { rank: 30, id: 'M4qX5wzx-wY', title: 'Coming Up Roses', artist: 'Harry Styles', url: 'https://www.youtube.com/watch?v=M4qX5wzx-wY' },
+  { rank: 31, id: 's3a4OQR-10M', title: 'Loser', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=s3a4OQR-10M' },
+  { rank: 32, id: 'mrV8kK5t0V8', title: 'I Just Might', artist: 'Bruno Mars', url: 'https://www.youtube.com/watch?v=mrV8kK5t0V8' },
+  { rank: 33, id: '2f4gu97XWFg', title: 'Willing And Able', artist: 'Noah Kahan', url: 'https://www.youtube.com/watch?v=2f4gu97XWFg' },
+  { rank: 34, id: '6kLEQi0u5rA', title: 'Baby Steps', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=6kLEQi0u5rA' },
+  { rank: 35, id: 'SOJpE1KMUbo', title: 'Raindance', artist: 'Dave feat. Tems', url: 'https://www.youtube.com/watch?v=SOJpE1KMUbo' },
+  { rank: 36, id: 'yebNIHKAC4A', title: 'Golden', artist: 'KPop Demon Hunters Cast', url: 'https://www.youtube.com/watch?v=yebNIHKAC4A' },
+  { rank: 37, id: 'msGuqelopMA', title: 'DAISIES', artist: 'Justin Bieber', url: 'https://www.youtube.com/watch?v=msGuqelopMA' },
+  { rank: 38, id: 'OSdQnT_FhAs', title: 'Draw You Out', artist: 'Noah Kahan', url: 'https://www.youtube.com/watch?v=OSdQnT_FhAs' },
+  { rank: 39, id: 'TR3toShBdvk', title: 'Orbiter', artist: 'Noah Kahan', url: 'https://www.youtube.com/watch?v=TR3toShBdvk' },
+  { rank: 40, id: 'QDyO1MVTbaY', title: 'SAW', artist: 'Son & Water', url: 'https://www.youtube.com/watch?v=QDyO1MVTbaY' }
 ];
 function top40Row(v) {
   const reason = (v.reason || '').trim() || ('Official video for ' + v.title + ' by ' + v.artist + '.');
