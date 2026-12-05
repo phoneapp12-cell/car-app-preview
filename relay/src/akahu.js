@@ -176,6 +176,9 @@ export async function runAkahu(env, fetchImpl = fetch, now = Date.now()) {
 export async function runAkahuInsight(env) {
   const req = env.EVENTS_KV && env.AKAHU_ENC_KEY && await env.EVENTS_KV.get('akahu-insight-req'); if (!req) return 'none';
   const deb = req === 'debits';
+  // 2026-12 KV fix: 'plan', 'card' and 'orbit' never clear their request key, so every minute this rebuilt and re-saved the summary
+  // (1 KV write a minute, ~1,440 a day, the cause of the daily KV write limit alerts). Skip while the 30-minute copy is still there.
+  if ((req === 'plan' || req === 'card' || req === 'orbit') && await env.EVENTS_KV.get('akahu-insight-v1')) return 'fresh';
   if (req === 'plan' || req === 'planfresh') {
     let D = null, fresh = false; const cred = await getCred(env);
     if (req === 'planfresh') await env.EVENTS_KV.put('akahu-insight-req', 'plan'); // 2.29.12: one forced refetch (a bank just reconnected)
