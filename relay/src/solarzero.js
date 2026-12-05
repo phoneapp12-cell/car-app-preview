@@ -75,23 +75,38 @@ function nzParts(ms = Date.now()) {
   return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour, year: p.year, month: +p.month };
 }
 
-let pwrMem = null;
+let pwrMem = null, pwrMemAt = 0;
+
+/* 2026-12 KV fix: how old the figures may get before a request (or the cron) refreshes them from SolarZero.
+   A plain GET /power used to refresh whenever the figures were over 2 minutes old, and My App's Home screen asks every
+   minute, so a phone left on Home refreshed every ~2 minutes all day and night (2 KV writes each, ~1,400 a day). */
+export function powerGapMin(now = Date.now()) {
+  const h = Number(new Intl.DateTimeFormat("en-NZ", { timeZone: TZ, hour: "numeric", hourCycle: "h23" }).format(new Date(now)));
+  return h >= 21 || h < 6 ? 120 : 25; // same gaps the cron uses: every 2 hours overnight, every 25 minutes by day
+}
+export const POWER_MANUAL_MIN = 5; // tapping Refresh (?refresh=1) is honoured, but not more than once every 5 minutes
+export function powerRefreshDue(doc, wantRefresh, now = Date.now()) {
+  const age = doc && doc.updatedAt ? now - Date.parse(doc.updatedAt) : Infinity;
+  return wantRefresh ? age > POWER_MANUAL_MIN * 60e3 : age > (powerGapMin(now) + 5) * 60e3;
+}
 
 export async function getPowerDoc(env) {
-  if (pwrMem && pwrMem.updatedAt) return pwrMem;
+  // memory copy is only trusted for a minute: another Worker instance (the cron) may have saved newer figures
+  if (pwrMem && pwrMem.updatedAt && Date.now() - pwrMemAt < 60e3) return pwrMem;
   if (env && env.EVENTS_KV) {
     try {
       const raw = await env.EVENTS_KV.get(POWER_KEY);
       if (raw) {
         const d = typeof raw === "string" ? JSON.parse(raw) : raw;
         if (d && d.updatedAt && d.today && d.today.date >= DEFAULT_POWER_DOC.today.date) {
-          pwrMem = d;
-          return d;
+          if (!pwrMem || !pwrMem.updatedAt || Date.parse(d.updatedAt) >= Date.parse(pwrMem.updatedAt)) pwrMem = d;
+          pwrMemAt = Date.now();
+          return pwrMem;
         }
       }
     } catch (e) {}
   }
-  pwrMem = JSON.parse(JSON.stringify(DEFAULT_POWER_DOC));
+  pwrMem = JSON.parse(JSON.stringify(DEFAULT_POWER_DOC)); pwrMemAt = Date.now();
   return pwrMem;
 }
 
@@ -120,7 +135,7 @@ export async function refreshSolarZero(env, fetchImpl = fetch, now = Date.now())
   if (!candidates.length) return await getPowerDoc(env);
 
   let updatedCookieMap = null;
-  let authTokens = null;
+  let authTokens = null, usedCand = null;
   for (const cand of candidates) {
     const map = cand.map;
     const cookieHeader = `refresh_token=${map.refresh_token}; session_id=${map.session_id}; remember=${map.remember || "true"}; access_token=${map.access_token || ""}; id_token=${map.id_token || ""}; expiry_millis=1000`;
@@ -148,7 +163,7 @@ export async function refreshSolarZero(env, fetchImpl = fetch, now = Date.now())
       }
       const sess = await sRes.json();
       if (!sess || !sess.accessToken || !sess.idToken) continue;
-      updatedCookieMap = nextCookies;
+      updatedCookieMap = nextCookies; usedCand = cand;
       authTokens = {
         accessToken: sess.accessToken,
         idToken: sess.idToken,
@@ -159,7 +174,10 @@ export async function refreshSolarZero(env, fetchImpl = fetch, now = Date.now())
   }
   if (!updatedCookieMap || !authTokens) return await getPowerDoc(env);
 
-  if (env && env.EVENTS_KV && env.AKAHU_ENC_KEY) {
+  // KV fix: the sealed copy is different every time (random IV), so it was written on every refresh. Only save it when the
+  // login really changed (a new refresh token or session), or when it came from the Worker secret and KV has no copy yet.
+  const szChanged = !usedCand || usedCand.src !== "kv" || updatedCookieMap.refresh_token !== usedCand.map.refresh_token || updatedCookieMap.session_id !== usedCand.map.session_id;
+  if (szChanged && env && env.EVENTS_KV && env.AKAHU_ENC_KEY) {
     try { await env.EVENTS_KV.put(SESS_KEY, await seal(env, updatedCookieMap)); } catch (e) {}
   }
 
@@ -335,7 +353,7 @@ export async function refreshSolarZero(env, fetchImpl = fetch, now = Date.now())
     }
   }
 
-  pwrMem = P;
+  pwrMem = P; pwrMemAt = Date.now();
   if (env && env.EVENTS_KV) {
     try { await env.EVENTS_KV.put(POWER_KEY, JSON.stringify(P)); } catch (e) {}
   }
