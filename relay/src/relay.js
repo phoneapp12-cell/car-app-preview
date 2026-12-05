@@ -147,7 +147,7 @@ import { getDrive } from './drive.js';
 import { getStoreBusy } from './busy.js';
 import { getLocalNews, ogImage, articleFromUrl, recipeFromUrl } from './news.js';
 import { dvrRoute } from './livetv.js';
-import { getPowerDoc, refreshSolarZero } from './solarzero.js';
+import { getPowerDoc, refreshSolarZero, powerRefreshDue } from './solarzero.js';
 import { getPlanning } from './planning.js';
 import { getBlogs } from './blogs.js';
 import { getRecs } from './recs.js';
@@ -708,8 +708,7 @@ async function handleInner(request, env = {}, fetchImpl = fetch) {
       // 2.28.39: allow GET /power from allowed origin (no personal identifiers in power figures) so Refresh works even if X-Dev-Key is omitted
       const wantRefresh = new URL(request.url).searchParams.get('refresh') === '1';
       let doc = await getPowerDoc(env);
-      const ageMs = doc && doc.updatedAt ? (Date.now() - Date.parse(doc.updatedAt)) : Infinity;
-      if (wantRefresh || ageMs > 2 * 60e3) {
+      if (powerRefreshDue(doc, wantRefresh, Date.now())) { // KV fix: was `wantRefresh || ageMs > 2 min`, which refreshed (2 KV writes) about every 2 minutes
         try { doc = await refreshSolarZero(env, fetchImpl, Date.now()); } catch (e) {}
       }
       return new Response(JSON.stringify(doc || {}), { status: 200, headers: H });
