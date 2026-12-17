@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.31';
+const APP_VERSION = '2.29.32';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-17'
+// VIDEO_LIST_UPDATED = '2026-12-18'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15612,9 +15612,9 @@ const VIDEO_CATS = [
   { id: 'wood', name: 'Woodworking', sub: 'Beginner projects with basic tools', extra: true }
 ];
 const VIDEOS = [
-  { id: 'm4sSThxGQL4', title: 'Is Motorola... Back?', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=m4sSThxGQL4', reason: 'Marques Brownlee asks whether Motorola is back.' },
+  { id: 'FKPw0JcmFrE', title: 'Smartphone Awards 2026!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=FKPw0JcmFrE', reason: 'Marques Brownlee picks the best and worst smartphones of 2026.' },
   { id: 'kQf7sUyjQ_o', title: 'OpenAI just crashed Anthropic\'s trillion-dollar party...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=kQf7sUyjQ_o', reason: 'Fireship on OpenAI’s new GPT-6.3 Astra and whether it can beat Claude.' },
-  { id: 'JQ9DVTD6fGw', title: 'The company that guards your secrets just lost its own...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=JQ9DVTD6fGw', reason: 'Fireship on a leak of secrets from HashiCorp’s Vault and other repos, and HCP Terraform still being offline.' },
+  { id: 'gDui2Yjezmo', title: 'Jensen\'s worst month just got even worse...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=gDui2Yjezmo', reason: 'Fireship on DeepSeek’s new V4.1 Flash model, which it says was trained on Huawei’s Ascend chips alongside Nvidia GPUs.' },
   { id: 'E-LHnS-93Do', title: '10Gbps!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=E-LHnS-93Do', reason: 'Marques Brownlee on 10Gbps internet at MKBHQ.' },
   { id: '4fCBEDsaYyM', title: 'Unboxing of the Insta360 Luna Ultra Creator Bundle!!', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=4fCBEDsaYyM', reason: 'PB Tech unboxes the Insta360 Luna Ultra action camera creator bundle.' },
   { id: 'cgYHbM8zr90', title: 'I’m IN LOVE with my DJI vacuum 😭', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=cgYHbM8zr90', reason: 'TechSauce reviews the DJI vacuum he has fallen for.' },
