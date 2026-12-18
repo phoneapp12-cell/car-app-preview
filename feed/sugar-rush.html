@@ -867,8 +867,10 @@
   body.ingame .tray::before { content: ""; position: absolute; left: 10px; right: 10px; top: 3px; height: 9px; border-radius: 9px; background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,0)); pointer-events: none; }
   body.ingame.sarah .tray { box-shadow: 0 0 0 3px #8ac1ff, 0 7px 0 3px #63a8f7, 0 16px 30px rgba(18, 40, 90,.3), inset 0 2px 0 rgba(255,255,255,.9); }
   canvas#board { max-width: min(100%, calc(100dvh - 360px)); }
+  .tray.shk0 { animation: shk0 .22s ease-out; }
   .tray.shk1 { animation: shk1 .32s ease-out; }
   .tray.shk2 { animation: shk2 .46s ease-out; }
+  @keyframes shk0 { 0%, 100% { transform: none; } 40% { transform: translate(-1.5px, .6px); } 70% { transform: translate(1.5px, -.5px); } }
   @keyframes shk1 { 0%, 100% { transform: none; } 20% { transform: translate(-3px, 1px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-2px, 2px); } 80% { transform: translate(2px, -1px); } }
   @keyframes shk2 { 0%, 100% { transform: none; } 12% { transform: translate(-6px, 2px) rotate(-.5deg); } 28% { transform: translate(6px, -3px) rotate(.5deg); } 44% { transform: translate(-5px, 3px) rotate(-.3deg); } 60% { transform: translate(4px, -2px); } 78% { transform: translate(-2px, 1px); } }
   /* Candy-style buttons */
@@ -1133,7 +1135,7 @@
     .chest { transform: scale(.8); margin: -6px auto -4px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .scs, .scs .fallin, .tray.shk1, .tray.shk2, .tray.shk3, .intronew, .introprev .fusep, .introprev .fusep b, .introprev .bossp, .introprev .portalp, .introprev .timerp, .introprev .beltp, .crushban .cbw, .crushban .cbf, .stars .on.fly, .chest.shake, .chest.open .chest-rays, .loot.show .lootchip, .spinbtn.ready, .wheelsvg .bulb0, .wheelsvg .bulb1, .stat.streak.up, .streakpop.go, .scr-in, .card { animation: none !important; }
+    .scs, .scs .fallin, .tray.shk0, .tray.shk1, .tray.shk2, .tray.shk3, .intronew, .introprev .fusep, .introprev .fusep b, .introprev .bossp, .introprev .portalp, .introprev .timerp, .introprev .beltp, .crushban .cbw, .crushban .cbf, .stars .on.fly, .chest.shake, .chest.open .chest-rays, .loot.show .lootchip, .spinbtn.ready, .wheelsvg .bulb0, .wheelsvg .bulb1, .stat.streak.up, .streakpop.go, .scr-in, .card { animation: none !important; }
     .lootchip { opacity: 1; transform: none; }
     .sc-rise, .sc-shoot { opacity: .6; }
     .sr-cloud, .sr-wind, .sr-map-spark, .sr-map-balloon { animation: none !important; }
@@ -3418,10 +3420,10 @@ body.ingame .gamedock::before { animation-delay: -4.5s; }
   <canvas id="fxov" class="fxov" hidden aria-hidden="true"></canvas>
   <script src="scores.js?v=1.9.319"></script>
   <script src="sugar-rush-intro-assets.js?v=1.9.598"></script>
-  <script src="pixfx.js?v=1.9.598"></script>
-  <script src="sugar-rush-fx.js?v=1.9.598"></script>
-  <script src="sugar-rush.js?v=1.9.598"></script>
-  <script src="sugar-rush-map.js?v=1.9.598"></script>
+  <script src="pixfx.js?v=1.9.599"></script>
+  <script src="sugar-rush-fx.js?v=1.9.599"></script>
+  <script src="sugar-rush.js?v=1.9.599"></script>
+  <script src="sugar-rush-map.js?v=1.9.599"></script>
   <script src="sugar-rush-travel.js?v=1.9.598"></script>
 <script>(function(){var n=window.SR_GAME_NAME||'Tutti Fruity Tour';document.title=n;document.querySelectorAll('[data-sr-name]').forEach(function(e){e.textContent=n;});document.querySelectorAll('[data-sr-name-alt]').forEach(function(e){e.alt=n;});document.querySelectorAll('[data-sr-name-aria]').forEach(function(e){e.setAttribute('aria-label',e.getAttribute('data-sr-name-aria').replace('{n}',n));});})();</script>
 <style id="sr-563-world-off">
@@ -5227,6 +5229,76 @@ body.ingame .gamedock::before { animation-delay: -4.5s; }
   @media (prefers-reduced-motion: reduce) {
     .cd-item.bump594, .cd-icon.glow598, #endstamp598.go,
     html body.ingame #cditems .sr-candy, html body.ingame #cditems .sr-arrow, html body.ingame #cditems .sr-swap { animation: none !important; filter: none !important; }
+  }
+</style>
+<style id="sr-599-graphics">
+  /* 1.9.599 Round 2: Frenzy shimmer, cascade badges, low-move heartbeat, country toast.
+     Fixed overlays only. They do not change the HUD grid. */
+  .tray.shk0 { animation: shk0 .22s ease-out; }
+  html body.ingame .movecount.tense {
+    border-color: #ff8a5c !important;
+    box-shadow: 0 0 0 2px rgba(255, 150, 70, .45);
+    animation: sr599heart 1.05s ease-in-out infinite;
+  }
+  @keyframes sr599heart {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 122, 74, .4); }
+    16% { transform: scale(1.045); box-shadow: 0 0 0 3px rgba(255, 176, 64, .28); }
+    34% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 122, 74, 0); }
+    52% { transform: scale(1.028); box-shadow: 0 0 0 2px rgba(255, 96, 72, .22); }
+    70%, 100% { transform: scale(1); box-shadow: 0 0 0 2px rgba(255, 150, 70, .35); }
+  }
+  html body .combobadge.c2 { background: radial-gradient(circle at 35% 30%, #ffd0b8, #ff7a5c 68%, #e85a3a); }
+  html body .combobadge.c3 { background: radial-gradient(circle at 35% 30%, #ffe7a8, #ffb020 70%, #e08600); }
+  html body .combobadge.c4 { background: radial-gradient(circle at 35% 30%, #ffe9a0, #ff4fa3 64%, #c81e78); }
+  html body .combobadge.go { animation: sr599badge .48s cubic-bezier(.2, 1.65, .32, 1) both; }
+  @keyframes sr599badge {
+    0% { transform: scale(.35) rotate(-16deg); opacity: 0; }
+    55% { transform: scale(1.16) rotate(5deg); opacity: 1; }
+    78% { transform: scale(.96) rotate(-2deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  #sr582-frenzy.hot {
+    border-color: #ffe08a;
+    box-shadow: 0 0 0 1px rgba(255, 220, 90, .95), 0 0 14px rgba(255, 160, 40, .72);
+  }
+  #sr582-frenzy.hot .fz-bar i::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; width: 42%; left: -42%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.78), transparent);
+    animation: sr599fz 1.15s linear infinite;
+  }
+  @keyframes sr599fz { to { left: 120%; } }
+  #sr599-dest {
+    position: fixed; z-index: 24; left: 50%; top: 148px;
+    transform: translate(-50%, -8px); opacity: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    max-width: min(86vw, 280px); padding: 7px 14px 8px; box-sizing: border-box;
+    border-radius: 16px; pointer-events: none;
+    background: rgba(255, 250, 242, .96); color: #3a2410;
+    box-shadow: 0 8px 18px rgba(40, 18, 8, .18), inset 0 1px 0 #fff;
+  }
+  #sr599-dest[hidden] { display: none !important; }
+  #sr599-dest b { font: 900 15px/1.15 ui-rounded, system-ui, sans-serif; }
+  #sr599-dest span { font: 700 11px/1.2 ui-rounded, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; opacity: .72; }
+  #sr599-dest.on { animation: sr599toast 2.35s ease both; }
+  #sr599-dest.still.on { animation: none; opacity: 1; transform: translate(-50%, 0); }
+  body.onmap #sr599-dest { top: 132px; }
+  @keyframes sr599toast {
+    0% { opacity: 0; transform: translate(-50%, -10px); }
+    12% { opacity: 1; transform: translate(-50%, 0); }
+    76% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -8px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body.ingame .movecount.tense,
+    html body .combobadge.go,
+    #sr582-frenzy.hot .fz-bar i::after,
+    .tray.shk0,
+    #sr599-dest.on { animation: none !important; }
+    #sr582-frenzy.hot .fz-bar i::after { display: none; }
+    html body.ingame .movecount.tense { transform: none; box-shadow: 0 0 0 2px rgba(255, 140, 70, .7); }
+    #sr599-dest.still.on, #sr599-dest.on { opacity: 1; transform: translate(-50%, 0); }
   }
 </style>
 
