@@ -1,4 +1,4 @@
-/* Info Book 1.9.521 – Tutti Fruity Tour FX (vine whip + seed shower replace lightning; small tap-tap fruit hammer): an additive overlay canvas over the board (requestAnimationFrame, capped particles).
+/* Info Book 1.9.598 – Tutti Fruity Tour FX (vine whip + seed shower replace lightning; small tap-tap fruit hammer; fruit-specific pops and a regional sky): an additive overlay canvas over the board (requestAnimationFrame, capped particles).
    Hooks live in sugar-rush.js as one-liners (every call is wrapped in try/catch there). Everything here is drawn, no new audio:
    pops, striped beams, wrapped double bursts, colour-bomb lightning, combo flashes, hammer swing, flying goal items,
    Sugar Crush move-orbs, star stardust, and a slow ambient bubble/light-ray layer behind the board.
@@ -496,39 +496,89 @@
     ringWave(x, y, 8, 54, 420, '#fff4c2', 4, .7);
   }
 
-  // ---------- ambient layer: slow bubbles and light rays, behind the game ----------
+  // ---------- ambient layer: regional sky behind the board, two parallax depths ----------
   let am = null, actx = null, bub = [], amLast = 0, amRaf = 0;
+  const AMB_RAY = {
+    blossom: 'rgba(255,214,230,.16)',
+    snow: 'rgba(230,244,255,.18)',
+    coast: 'rgba(190,245,255,.16)',
+    sun: 'rgba(255,236,170,.18)',
+    meadow: 'rgba(255,248,214,.16)'
+  };
+  function ambSky() {
+    const sky = doc.body && doc.body.dataset && doc.body.dataset.sky598;
+    return AMB_RAY[sky] ? sky : 'meadow';
+  }
   function ambInit() {
     if (am || reduce) return;
     am = doc.createElement('canvas'); am.id = 'srfxamb'; am.setAttribute('aria-hidden', 'true');
     am.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none;display:none;';
     doc.body.appendChild(am); actx = am.getContext('2d');
     am.width = Math.round((root.innerWidth || 360) / 2); am.height = Math.round((root.innerHeight || 700) / 2);   // half resolution is plenty for soft shapes
-    for (let k = 0; k < 11; k++) bub.push({ x: Math.random(), y: Math.random(), r: 5 + Math.random() * 15, v: .008 + Math.random() * .014, ph: Math.random() * 6 });
+    for (let k = 0; k < 14; k++) bub.push({ x: Math.random(), y: Math.random(), r: 4 + Math.random() * 11, v: .01 + Math.random() * .016, ph: Math.random() * 6, z: k % 3 === 0 ? 0 : 1 });
     root.addEventListener('resize', function () { am.width = Math.round(root.innerWidth / 2); am.height = Math.round(root.innerHeight / 2); });
   }
   function ambOn() { return doc.body.classList.contains('ingame') && !doc.hidden && (doc.getElementById('game') || {}).hidden === false; }
+  function ambMote(theme, b, x, y, r, t) {
+    const far = b.z === 0, a = (far ? .55 : 1) * (theme === 'snow' ? .8 : 1);
+    if (theme === 'blossom') {
+      actx.save(); actx.translate(x, y); actx.rotate(Math.sin(t * .6 + b.ph) + b.ph);
+      actx.globalAlpha = .42 * a; actx.fillStyle = far ? '#ffd0e2' : '#ff8fb8';
+      actx.beginPath(); actx.ellipse(0, 0, r * .85, r * .38, 0, 0, 6.3); actx.fill();
+      actx.globalAlpha = .7 * a; actx.fillStyle = '#fff';
+      actx.beginPath(); actx.ellipse(-r * .15, -r * .05, r * .22, r * .1, -.4, 0, 6.3); actx.fill();
+      actx.restore();
+    } else if (theme === 'snow') {
+      actx.globalAlpha = .55 * a; actx.fillStyle = '#fff';
+      actx.beginPath(); actx.arc(x, y, r * .42, 0, 6.3); actx.fill();
+      if (!far) {
+        actx.globalAlpha = .35 * a; actx.strokeStyle = '#fff'; actx.lineWidth = 1;
+        actx.beginPath(); actx.moveTo(x - r * .7, y); actx.lineTo(x + r * .7, y); actx.moveTo(x, y - r * .7); actx.lineTo(x, y + r * .7); actx.stroke();
+      }
+    } else if (theme === 'coast') {
+      const tw = .55 + .45 * Math.sin(t * 2.2 + b.ph);
+      actx.globalAlpha = .28 * a * tw; actx.fillStyle = far ? 'rgba(255,255,255,.7)' : '#e8fbff';
+      actx.beginPath(); actx.arc(x, y, r * .55, 0, 6.3); actx.fill();
+      actx.globalAlpha = .8 * a * tw; actx.fillStyle = '#fff';
+      actx.beginPath(); actx.arc(x, y, Math.max(1, r * .16), 0, 6.3); actx.fill();
+    } else if (theme === 'sun' && !far && (b.ph > 4)) {
+      actx.globalAlpha = .22 * (.6 + .4 * Math.sin(t * 3 + b.ph)); actx.fillStyle = '#ffe08a';
+      actx.beginPath(); actx.arc(x, y, r * 1.15, 0, 6.3); actx.fill();
+      actx.globalAlpha = .85; actx.fillStyle = '#fff8d0';
+      actx.beginPath(); actx.arc(x, y, r * .28, 0, 6.3); actx.fill();
+    } else {
+      actx.globalAlpha = .22 * a; actx.fillStyle = theme === 'sun' ? 'rgba(255,220,120,.75)' : 'rgba(255,255,255,.4)';
+      actx.beginPath(); actx.arc(x, y, r * .48, 0, 6.3); actx.fill();
+      actx.globalAlpha = .65 * a; actx.fillStyle = '#fff';
+      actx.beginPath(); actx.arc(x - r * .12, y - r * .12, r * .12, 0, 6.3); actx.fill();
+    }
+  }
   function ambTick(ts) {
     amRaf = 0; if (typeof ts !== 'number') ts = now();
     if (!ambOn()) { if (am) am.style.display = 'none'; amRaf = root.setTimeout(ambTick, 900); return; }
     am.style.display = 'block';
     amRaf = root.requestAnimationFrame(ambTick);
     if (ts - amLast < 40) return; amLast = ts;
-    const w = am.width, h = am.height, t = ts / 1000;
+    const w = am.width, h = am.height, t = ts / 1000, theme = ambSky();
+    const fall = theme === 'blossom' || theme === 'snow';
     actx.clearRect(0, 0, w, h);
     actx.save(); actx.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 3; k++) {          // slow light rays swaying across the sky
-      const x = (k * .38 + .1 + Math.sin(t * .09 + k * 2) * .08) * w, gr = actx.createLinearGradient(x, 0, x + w * .35, h);
-      gr.addColorStop(0, 'rgba(255,248,214,.16)'); gr.addColorStop(1, 'rgba(255,248,214,0)');
+    const ray = AMB_RAY[theme];
+    for (let k = 0; k < 3; k++) {
+      const sway = Math.sin(t * (theme === 'coast' ? .07 : .09) + k * 2) * .08;
+      const x = (k * .38 + .1 + sway) * w, gr = actx.createLinearGradient(x, 0, x + w * .35, h);
+      gr.addColorStop(0, ray); gr.addColorStop(1, 'rgba(255,248,214,0)');
       actx.fillStyle = gr; actx.beginPath(); actx.moveTo(x, 0); actx.lineTo(x + w * .16, 0); actx.lineTo(x + w * .5, h); actx.lineTo(x + w * .2, h); actx.closePath(); actx.fill();
     }
     actx.restore();
-    bub.forEach(function (b) {              // translucent bubbles drifting up
-      b.y -= b.v / 25; if (b.y < -.05) { b.y = 1.05; b.x = Math.random(); }
-      const x = (b.x + Math.sin(t * .4 + b.ph) * .02) * w, y = b.y * h, r = b.r / 2.2;
-      actx.globalAlpha = .26; actx.fillStyle = 'rgba(255,255,255,.35)'; actx.beginPath(); actx.arc(x, y, r, 0, 6.3); actx.fill();
-      actx.globalAlpha = .5; actx.strokeStyle = 'rgba(255,255,255,.9)'; actx.lineWidth = 1; actx.stroke();
-      actx.globalAlpha = .7; actx.fillStyle = '#fff'; actx.beginPath(); actx.arc(x - r * .35, y - r * .35, r * .18, 0, 6.3); actx.fill();
+    bub.forEach(function (b) {
+      const speed = b.v * (b.z === 0 ? .55 : 1) / 22;
+      b.y += fall ? speed : -speed;
+      if (b.y < -.08) { b.y = 1.06; b.x = Math.random(); }
+      if (b.y > 1.08) { b.y = -.06; b.x = Math.random(); }
+      const drift = Math.sin(t * (.25 + b.z * .15) + b.ph) * (b.z === 0 ? .012 : .03);
+      const x = (b.x + drift) * w, y = b.y * h, r = b.r * (b.z === 0 ? .72 : 1) / 2.15;
+      ambMote(theme, b, x, y, r, t);
     });
     actx.globalAlpha = 1;
   }
@@ -551,28 +601,77 @@
   function popScale(p) { if (reduce) return 1 + .3 * p; return p < .22 ? 1 + .1 * (p / .22) : 1.1 * Math.max(0, 1 - (p - .22) / .78); }
   function popAlpha(p) { if (reduce) return 1 - p; return p < .8 ? 1 : 1 - (p - .8) / .2; }
 
-  // ===== 1.9.580-preview More match effects: squash-and-splat on each fruit, juice droplets in the fruit's own colour,
-  // a slight screen shake on big combos, a bigger burst for specials. Capped so it stays smooth on a phone. =====
+  // ===== 1.9.598 Fruit-specific pops, still inside the 1.9.580 budget: berry droplets, citrus mist
+  // rings, melon seeds. One splat and one droplet group per fruit, capped so a phone stays smooth. =====
   let shake580At = -1e9;
-  function juice580(x, y, col, cs, n, spread) {
+  function popKind598(idx) {
+    idx = idx | 0;
+    if (idx === 1 || idx === 2) return 'citrus';
+    if (idx === 3) return 'melon';
+    return 'berry';
+  }
+  function juice580(x, y, col, cs, n, spread, kind) {
+    kind = kind || 'berry';
     const drops = [];
-    for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, v = cs * (1.6 + Math.random() * 2.2) * (spread || 1); drops.push({ a: a, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cs * 1.2, r: cs * (.05 + Math.random() * .07) }); }
-    add({ mode: 'src', dur: 520, draw: function (c, p) {
-      const t = p * .52;
-      c.globalAlpha = (1 - p) * .9; c.fillStyle = col;
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = kind === 'citrus' ? (.7 + Math.random() * 1.1) : kind === 'melon' ? (1.3 + Math.random() * 1.8) : (1.6 + Math.random() * 2.2);
+      const v = cs * sp * (spread || 1);
+      drops.push({
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v - cs * (kind === 'citrus' ? .35 : 1.15),
+        r: cs * (kind === 'citrus' ? (.03 + Math.random() * .035) : kind === 'melon' ? (.045 + Math.random() * .04) : (.05 + Math.random() * .07)),
+        seed: kind === 'melon' || (kind === 'berry' && k % 3 === 2)
+      });
+    }
+    const grav = kind === 'citrus' ? cs * 2.2 : cs * 9;
+    add({ mode: 'src', dur: kind === 'citrus' ? 420 : 520, draw: function (c, p) {
+      const t = p * (kind === 'citrus' ? .42 : .52);
       drops.forEach(function (d) {
-        const dx = x + d.vx * t, dy = y + d.vy * t + .5 * cs * 9 * t * t, rr = d.r * (1 - p * .4);
-        c.beginPath(); c.ellipse(dx, dy, rr * .8, rr * 1.15, Math.atan2(d.vy + cs * 9 * t, d.vx) + Math.PI / 2, 0, Math.PI * 2); c.fill();
+        const dx = x + d.vx * t, dy = y + d.vy * t + .5 * grav * t * t;
+        c.globalAlpha = (1 - p) * (d.seed ? .95 : .88);
+        if (d.seed && kind !== 'citrus') {
+          c.fillStyle = kind === 'melon' ? '#2a1408' : '#4a1020';
+          c.beginPath(); c.ellipse(dx, dy, d.r * .55, d.r * 1.35, Math.atan2(d.vy, d.vx), 0, Math.PI * 2); c.fill();
+        } else if (kind === 'citrus') {
+          c.fillStyle = 'rgba(255,255,255,.92)';
+          c.beginPath(); c.arc(dx, dy, d.r * (1.4 - p * .4), 0, Math.PI * 2); c.fill();
+          c.globalAlpha = (1 - p) * .5; c.fillStyle = col;
+          c.beginPath(); c.arc(dx, dy, d.r * 2.1, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = col;
+          c.beginPath(); c.ellipse(dx, dy, d.r * .72, d.r * 1.35, Math.atan2(d.vy + grav * t, d.vx) + Math.PI / 2, 0, Math.PI * 2); c.fill();
+        }
       });
     } });
   }
-  function splat580(x, y, col, cs, big) {
+  function splat580(x, y, col, cs, big, kind) {
+    kind = kind || 'berry';
     add({ mode: 'src', dur: big ? 460 : 340, draw: function (c, p) {
+      if (kind === 'citrus') {
+        const R = cs * (big ? 1.15 : .72) * (.35 + .85 * easeOut(Math.min(1, p * 1.6)));
+        c.globalAlpha = (1 - p) * .75;
+        c.strokeStyle = col; c.lineWidth = Math.max(1.25, cs * (big ? .09 : .06) * (1 - p * .5));
+        c.beginPath(); c.arc(x, y, R, 0, Math.PI * 2); c.stroke();
+        c.globalAlpha = (1 - p) * .28; c.fillStyle = '#fff';
+        c.beginPath(); c.arc(x, y, R * .72, 0, Math.PI * 2); c.fill();
+        return;
+      }
       const R0 = cs * (big ? .62 : .40) * (.5 + .7 * easeOut(Math.min(1, p * 2.2)));
-      c.globalAlpha = (1 - p) * (big ? .75 : .6);
-      c.fillStyle = col;
-      c.beginPath(); c.ellipse(x, y, R0 * 1.15, R0 * .8, 0, 0, Math.PI * 2); c.fill();
-      for (let k = 0; k < 5; k++) { const a = k * 1.2566 + .4, d = R0 * (1.1 + .5 * p); c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * .8, R0 * .22 * (1 - p * .5), 0, Math.PI * 2); c.fill(); }
+      c.globalAlpha = (1 - p) * (kind === 'melon' ? .45 : (big ? .75 : .6));
+      c.fillStyle = kind === 'melon' ? '#fff6d8' : col;
+      c.beginPath(); c.ellipse(x, y, R0 * (kind === 'melon' ? 1.25 : 1.15), R0 * .78, 0, 0, Math.PI * 2); c.fill();
+      const n = kind === 'melon' ? 4 : 5;
+      for (let k = 0; k < n; k++) {
+        const a = k * (Math.PI * 2 / n) + .4, d = R0 * (1.05 + .45 * p);
+        if (kind === 'melon') {
+          c.globalAlpha = (1 - p) * .9; c.fillStyle = '#2a1408';
+          c.beginPath(); c.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * .75, R0 * .1, R0 * .18, a, 0, Math.PI * 2); c.fill();
+        } else {
+          c.fillStyle = col;
+          c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * .8, R0 * .22 * (1 - p * .5), 0, Math.PI * 2); c.fill();
+        }
+      }
     } });
   }
   function squashStep580(s, i, env) {
@@ -584,17 +683,18 @@
       const many = popped.length, per = many > 18 ? 2 : 3;
       popped.slice(0, 20).forEach(function (q) {
         if (!(q.color >= 0)) return;
-        const [x, y] = cell(g, q.r, q.c), col = colOf(q.color);
-        splat580(x, y, col, cs, false);
-        juice580(x, y, col, cs, per, 1);
+        const [x, y] = cell(g, q.r, q.c), col = colOf(q.color), kind = popKind598(q.color);
+        splat580(x, y, col, cs, false, kind);
+        juice580(x, y, col, cs, per, 1, kind);
       });
       const fired = s.fired || [];
       fired.slice(0, 6).forEach(function (f) {
         const [x, y] = cell(g, f.r, f.c);
-        const q0 = popped.find(function (q) { return q.color >= 0; });
+        const q0 = popped.find(function (q) { return q.r === f.r && q.c === f.c && q.color >= 0; }) || popped.find(function (q) { return q.color >= 0; });
         const col = q0 ? colOf(q0.color) : '#ffb020';
-        splat580(x, y, col, cs, true);
-        juice580(x, y, col, cs, 10, 1.6);
+        const kind = q0 ? popKind598(q0.color) : 'citrus';
+        splat580(x, y, col, cs, true, kind);
+        juice580(x, y, col, cs, kind === 'citrus' ? 8 : 10, 1.6, kind);
         ringWave(x, y, cs * .6, cs * (f.s === 'w' || f.s === 'b' ? 3.4 : 2.6), 460, col, cs * .22, .7);
       });
       const combo = s.combo, cas = (s.cascade | 0) || ((i | 0) + 1);
@@ -603,6 +703,6 @@
       if (big && t - shake580At > 450) { shake580At = t; shake(combo || many >= 16 ? 2 : 1, 260); }
     } catch (e) { }
   }
-  root.SugarRushFX = { squashStep580: squashStep580, on: true, version: '1.9.521', step: step, combo: combo, bolts: bolts, hammer: hammer, seedsAt: seedsAt, seedShower: seedShower, vineLine: vineLine, goal: goal, grant: grant, star: star, score: score, shake: shake, popScale: popScale, popAlpha: popAlpha, ambient: ambient,
+  root.SugarRushFX = { squashStep580: squashStep580, on: true, version: '1.9.598', step: step, combo: combo, bolts: bolts, hammer: hammer, seedsAt: seedsAt, seedShower: seedShower, vineLine: vineLine, goal: goal, grant: grant, star: star, score: score, shake: shake, popScale: popScale, popAlpha: popAlpha, ambient: ambient,
     _count: function () { return { e: E.length, p: P.length }; } };
 })(window);

@@ -3317,6 +3317,7 @@ body.ingame .gamedock::before { animation-delay: -4.5s; }
   <div id="end" class="ov" hidden role="dialog" aria-labelledby="endtitle">
     <div class="card">
       <h2 id="endtitle">Level 1 complete!</h2>
+      <div id="endstamp598" class="endstamp598" hidden></div>
       <div class="stars" id="endstars"></div>
       <div class="pts" id="endscore"></div>
       <p class="endharvest596" id="endharvest596" hidden></p>
@@ -3416,12 +3417,12 @@ body.ingame .gamedock::before { animation-delay: -4.5s; }
   </div>
   <canvas id="fxov" class="fxov" hidden aria-hidden="true"></canvas>
   <script src="scores.js?v=1.9.319"></script>
-  <script src="sugar-rush-intro-assets.js?v=1.9.597"></script>
-  <script src="pixfx.js?v=1.9.597"></script>
-  <script src="sugar-rush-fx.js?v=1.9.597"></script>
-  <script src="sugar-rush.js?v=1.9.597"></script>
-  <script src="sugar-rush-map.js?v=1.9.597"></script>
-  <script src="sugar-rush-travel.js?v=1.9.597"></script>
+  <script src="sugar-rush-intro-assets.js?v=1.9.598"></script>
+  <script src="pixfx.js?v=1.9.598"></script>
+  <script src="sugar-rush-fx.js?v=1.9.598"></script>
+  <script src="sugar-rush.js?v=1.9.598"></script>
+  <script src="sugar-rush-map.js?v=1.9.598"></script>
+  <script src="sugar-rush-travel.js?v=1.9.598"></script>
 <script>(function(){var n=window.SR_GAME_NAME||'Tutti Fruity Tour';document.title=n;document.querySelectorAll('[data-sr-name]').forEach(function(e){e.textContent=n;});document.querySelectorAll('[data-sr-name-alt]').forEach(function(e){e.alt=n;});document.querySelectorAll('[data-sr-name-aria]').forEach(function(e){e.setAttribute('aria-label',e.getAttribute('data-sr-name-aria').replace('{n}',n));});})();</script>
 <style id="sr-563-world-off">
   /* 1.9.580-preview No world map anywhere: the globe overlay and the old world-map stage can never show. */
@@ -5159,6 +5160,73 @@ body.ingame .gamedock::before { animation-delay: -4.5s; }
   @media (prefers-reduced-motion: reduce) {
     html body.ingame #cditems .cmeter b,
     html body.ingame #sr582-frenzy .fz-bar i { transition: none !important; }
+  }
+</style>
+<style id="sr-598-graphics">
+  /* 1.9.598 Gameplay graphics. Transforms and filters only, so the 1.9.597 layout stays put. */
+  .cd-item.bump594 { animation: bump598 .48s cubic-bezier(.2, 1.45, .36, 1) both; }
+  .cd-icon.glow598 { animation: glow598 .48s ease-out; }
+  @keyframes bump598 {
+    0% { transform: scale(1); }
+    32% { transform: scale(1.14); }
+    58% { transform: scale(.96); }
+    78% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  @keyframes glow598 {
+    0% { filter: brightness(1); }
+    35% { filter: brightness(1.28) drop-shadow(0 0 5px rgba(255, 214, 80, .9)); }
+    100% { filter: brightness(1); }
+  }
+  @keyframes step598 {
+    0%, 20%, 100% { box-shadow: none; filter: none; }
+    8% { box-shadow: 0 0 0 2px #ffe14a; filter: brightness(1.22); }
+  }
+  @keyframes nudge598 {
+    0%, 40%, 100% { transform: translateX(0); opacity: .7; }
+    58% { transform: translateX(2px); opacity: 1; }
+  }
+  @keyframes pop598 {
+    0%, 48%, 100% { transform: scale(1); box-shadow: none; }
+    66% { transform: scale(1.12); box-shadow: 0 0 0 2px rgba(255, 225, 80, .9); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-form .sr-candy {
+      animation: step598 2.2s ease-in-out infinite; border-radius: 50%;
+    }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-form .sr-candy:nth-child(2) { animation-delay: .12s; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-form .sr-candy:nth-child(3) { animation-delay: .24s; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-form .sr-candy:nth-child(4) { animation-delay: .36s; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-form .sr-candy:nth-child(5) { animation-delay: .48s; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-arrow { animation: nudge598 2.2s ease-in-out infinite; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-special"] .sr-combo > .sr-candy { animation: pop598 2.2s ease-in-out .62s infinite; border-radius: 50%; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-combo"] .sr-combo > .sr-candy:first-child { animation: step598 2.4s ease-in-out infinite; border-radius: 50%; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-combo"] .sr-combo > .sr-candy:last-child { animation: step598 2.4s ease-in-out .4s infinite; border-radius: 50%; }
+    html body.ingame #cditems .cd-item[data-kind="recipe-combo"] .sr-swap { animation: nudge598 2.4s ease-in-out .2s infinite; }
+  }
+  #endstamp598 {
+    display: inline-flex; align-items: baseline; justify-content: center; gap: 6px;
+    margin: 0 auto 2px; padding: 2px 8px 3px; max-width: 100%;
+    border: 2px dashed #8a5a18; border-radius: 3px;
+    background:
+      radial-gradient(circle at 6px 6px, transparent 1.5px, rgba(255, 248, 230, .96) 1.6px) 0 0 / 8px 8px,
+      #fff8e6;
+    color: #3a2410; box-shadow: 0 1px 0 rgba(90, 40, 10, .28);
+    transform: rotate(-1.5deg);
+  }
+  #endstamp598[hidden] { display: none !important; }
+  #endstamp598 b { font: 800 12px/1.15 ui-rounded, system-ui, sans-serif; letter-spacing: .01em; }
+  #endstamp598 i { font: 700 9px/1 ui-rounded, system-ui, sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+  #endstamp598.go { animation: stampPress598 .5s cubic-bezier(.2, .85, .25, 1.15) both; }
+  @keyframes stampPress598 {
+    0% { transform: scale(1.28) rotate(-7deg); opacity: 0; }
+    58% { transform: scale(.96) rotate(.5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-1.5deg); opacity: 1; }
+  }
+  html body #end #endstamp598, html body #end #endstamp598 * { color: #3a2410 !important; text-shadow: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .cd-item.bump594, .cd-icon.glow598, #endstamp598.go,
+    html body.ingame #cditems .sr-candy, html body.ingame #cditems .sr-arrow, html body.ingame #cditems .sr-swap { animation: none !important; filter: none !important; }
   }
 </style>
 
