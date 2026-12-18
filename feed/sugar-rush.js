@@ -10069,6 +10069,19 @@ placeWorldStops(MAP_STOPS);
     if (hat) drawWardrobeItem596(c2, hat, R);
   }
 
+  // 1.9.598 Occasional idle life. Each fruit wakes for a short wobble, then a glossy blink, on its own clock.
+  function idlePhase598(id, t) {
+    const cycle = 5400;
+    const ph = ((t + ((id * 997) % cycle)) % cycle) / cycle;
+    let wob = 0, bob = 0, glint = 0;
+    if (ph >= 0.06 && ph < 0.18) {
+      const u = (ph - 0.06) / 0.12, s = Math.sin(u * Math.PI);
+      wob = Math.sin(u * Math.PI * 3) * 0.05 * s;
+      bob = s;
+    }
+    if (ph >= 0.58 && ph < 0.70) glint = Math.sin(((ph - 0.58) / 0.12) * Math.PI);
+    return { wob: wob, bob: bob, glint: glint };
+  }
   function drawSweet(t, x, y, R, sc, al, wob) {
     if (t && (t.g589 || t.x589)) { try { if (draw589) draw589(t, x, y, R, sc, al, wob); } catch (e) { } return; } // 1.9.589
     if (t.boss) { if (t.part === 0) drawBoss(x, y, al); return; }
@@ -10086,8 +10099,8 @@ placeWorldStops(MAP_STOPS);
     }
     if (t.bub > 0) { drawBubbled(t, x, y, R, sc, al, wob); return; }
     ctx.save(); ctx.translate(x, y); if (wob) ctx.rotate(wob); ctx.scale(sc, sc); ctx.globalAlpha = al;
-    ctx.fillStyle = 'rgba(70,10,40,.16)'; ctx.beginPath(); ctx.ellipse(0, R * .88, R * .72, R * .18, 0, 0, Math.PI * 2); ctx.fill();
-    if (!t.ing) { ctx.save(); const sh594 = ctx.createRadialGradient(0, R * .86, R * .1, 0, R * .86, R * .95); sh594.addColorStop(0, 'rgba(45,8,80,.34)'); sh594.addColorStop(.6, 'rgba(45,8,80,.16)'); sh594.addColorStop(1, 'rgba(45,8,80,0)'); ctx.fillStyle = sh594; ctx.translate(0, R * .86); ctx.scale(1, .34); ctx.beginPath(); ctx.arc(0, 0, R * .95, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } // 1.9.594-preview soft drop shadow
+    ctx.fillStyle = 'rgba(28,6,48,.26)'; ctx.beginPath(); ctx.ellipse(0, R * .96, R * .8, R * .13, 0, 0, Math.PI * 2); ctx.fill();
+    if (!t.ing) { ctx.save(); const sh594 = ctx.createRadialGradient(0, R * .94, R * .08, 0, R * .94, R * 1.02); sh594.addColorStop(0, 'rgba(32,6,58,.40)'); sh594.addColorStop(.55, 'rgba(32,6,58,.16)'); sh594.addColorStop(1, 'rgba(32,6,58,0)'); ctx.fillStyle = sh594; ctx.translate(0, R * .94); ctx.scale(1, .28); ctx.beginPath(); ctx.arc(0, 0, R * 1.02, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } // 1.9.598 soft contact shadow, grounded under the fruit
     if (t.plant) { drawPlant(t, R); ctx.restore(); return; } // 1.9.556 PREVIEW planted seed
     if (t.s === 'bee') {
       drawSeed(R * 1.12); // 1.9.547 the 2x2-square special is a Seed now (internal name stays 'bee')
@@ -10250,9 +10263,12 @@ placeWorldStops(MAP_STOPS);
     if (pear) {
       drawPear(t, body, x, y);
     } else if (spr) {
-      if (!reduce && !t.ing) { const ph = performance.now() / 1000; ctx.rotate(Math.sin(ph * 1.6 + (t.id || 0) * 1.9) * 0.035); ctx.translate(0, Math.sin(ph * 2.1 + (t.id || 0) * 1.3) * body * 0.025); } // 1.9.580-preview gentle idle wobble
       drawCandySprite(spr, body * 1.12);
       if (!t.ing) { ctx.save(); ctx.globalAlpha *= .55; const gl594 = ctx.createRadialGradient(-body * .34, -body * .46, body * .02, -body * .34, -body * .46, body * .42); gl594.addColorStop(0, 'rgba(255,255,255,.85)'); gl594.addColorStop(.55, 'rgba(255,255,255,.28)'); gl594.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl594; ctx.beginPath(); ctx.ellipse(-body * .32, -body * .44, body * .40, body * .24, -.5, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } // 1.9.594-preview top specular gloss
+      if (!reduce && !t.ing) {
+        const gl598 = idlePhase598(t.id || 0, performance.now()).glint;
+        if (gl598 > 0.25) drawStarGlint(ctx, -body * .22, -body * .38, body * .2, gl598 * .9, 0.3);
+      }
     } else {
     const g = ctx.createRadialGradient(-body * .38, -body * .44, body * .06, 0, 0, body * 1.12);
     g.addColorStop(0, c[0]); g.addColorStop(.46, c[1]); g.addColorStop(.84, c[2]); g.addColorStop(1, c[2]);
@@ -11220,8 +11236,18 @@ placeWorldStops(MAP_STOPS);
     return BOARD_THEMES[i % BOARD_THEMES.length];
   }
   let boardTheme = BOARD_THEMES[0];
+  function sky598(n) {
+    let c = '';
+    try { c = countryForLevel(n) || ''; } catch (e) { }
+    if (/Japan|Korea|China|Taiwan|Hong Kong|Macau/.test(c)) return 'blossom';
+    if (/Russia|Mongolia|Kyrgyzstan|Kazakhstan|Switzerland|Georgia|Armenia/.test(c)) return 'snow';
+    if (/Zealand|Australia|Fiji|Tonga|Samoa|Cook|Hawaii|Vanuatu|Palau|Kiribati|Nauru|Solomon|Micronesia|Marshall|Maldives|Greece|Italy|Spain|Portugal|Cyprus|Lebanon/.test(c)) return 'coast';
+    if (/Thailand|India|Vietnam|Malaysia|Singapore|Cambodia|Laos|Myanmar|Nepal|Bhutan|Indonesia|Philippines|Brazil|Mexico|Colombia|Cuba|Jamaica|Dominican|Puerto|Ecuador|Peru|Bolivia|Chile|Argentina|Paraguay|Uruguay/.test(c)) return 'sun';
+    return 'meadow';
+  }
   function applyBoardTheme(n) {
     boardTheme = boardThemeFor(n);
+    try { doc.body.dataset.sky598 = sky598(n); } catch (e) { }
     const tray = doc.querySelector('#game .tray');
     try { const g577 = SCENE_577[CANDY_SET_OF[n] || ''] || SCENE_577.nz; doc.body.style.setProperty('--sc577a', g577[0]); doc.body.style.setProperty('--sc577b', g577[1]); doc.body.style.setProperty('--sc577c', g577[2]); } catch (e) { } // 1.9.579 bold regional backdrop
     if (tray) { tray.style.setProperty('--bhole576', holeColor576(CANDY_SET_OF[n] || '')); tray.dataset.board = boardTheme.id; tray.style.setProperty('--bf', boardTheme.frame); tray.style.setProperty('--bfd', boardTheme.deep); tray.style.setProperty('--bbg', boardTheme.bg); }
@@ -11652,15 +11678,38 @@ placeWorldStops(MAP_STOPS);
           if (!(cur && cur.id === s.t.id && cur.choco > 0)) continue;
         }
         let wob = 0;
+        let life598 = { wob: 0, bob: 0, glint: 0 };
+        if (!reduce && !s.tw && !s.pop && !s.grow && s.t && s.t.c >= -1 && !s.t.boss && !s.t.ing && !s.t.choco && !(s.t.ice > 0)) life598 = idlePhase598(s.t.id || 0, t);
         if (idleDanceAmt > 0 && !s.tw && !s.pop && !s.grow && s.t.c >= -1 && !s.t.boss) wob = Math.sin(idleNow / 1700 * 6.2832 + ((s.t.id * 2.399) % 6.2832)) * 0.06 * idleDanceAmt;
+        else if (!s.t.s && life598.wob) wob = life598.wob;
         if (hint && !reduce && hint.some(h => h[0] === s.r && h[1] === s.c)) wob = Math.sin(t / 180) * .12;
-        // Gentle idle bob (off with reduced motion) and a little squash when a sweet lands.
+        // A barely-there breath, plus an occasional lift. Squash-and-rebound when a sweet lands.
         let bob = 0, land = 1;
-        if (!reduce && !s.tw && !s.pop) bob = Math.sin(t / 640 + s.t.id * 1.37) * CS * 0.022;
-        if (s.land) { const p = (t - s.land) / 240; if (p >= 1) s.land = 0; else land = 1 + 0.12 * Math.sin(p * Math.PI) * (1 - p) - 0.04 * Math.sin(p * Math.PI * 2) * p; }
-        // 1.9.580-preview new fruit drops in with a soft bounce: a small hop up and settle after landing.
+        if (!reduce && !s.tw && !s.pop) bob = Math.sin(t / 980 + (s.t.id || 0) * 1.37) * CS * 0.006 - life598.bob * CS * 0.03;
+        if (s.land && !s.land580) { const p = (t - s.land) / 240; if (p >= 1) s.land = 0; else land = 1 + 0.12 * Math.sin(p * Math.PI) * (1 - p) - 0.04 * Math.sin(p * Math.PI * 2) * p; }
+        // 1.9.598 landing: wide squash on impact, a tall rebound, then a small settle.
         let hop580 = 0, sq580x = 1, sq580y = 1;
-        if (s.land580 && !reduce) { const p = (t - s.land580) / 360; if (p >= 1) s.land580 = 0; else { hop580 = -Math.abs(Math.sin(p * Math.PI * 1.5)) * CS * 0.11 * (1 - p); sq580y = 1 - 0.10 * Math.sin(Math.min(1, p * 3) * Math.PI) * (1 - p); sq580x = 1 + 0.08 * Math.sin(Math.min(1, p * 3) * Math.PI) * (1 - p); } }
+        if (s.land580 && !reduce) {
+          s.land = 0;
+          const p = (t - s.land580) / 420;
+          if (p >= 1) s.land580 = 0;
+          else {
+            const imp = p < 0.34 ? Math.sin((p / 0.34) * Math.PI) : 0;
+            const reb = p >= 0.26 && p < 0.72 ? Math.sin(((p - 0.26) / 0.46) * Math.PI) : 0;
+            const setl = p >= 0.64 ? Math.sin(((p - 0.64) / 0.36) * Math.PI) * (1 - p) : 0;
+            sq580y = 1 - 0.16 * imp + 0.10 * reb - 0.04 * setl;
+            sq580x = 1 + 0.14 * imp - 0.08 * reb + 0.03 * setl;
+            hop580 = -CS * (0.09 * reb + 0.035 * setl);
+          }
+        }
+        if (s.jolt598 && !reduce && !s.pop && !s.tw) {
+          const pj = (t - s.jolt598) / 280;
+          if (pj >= 1) s.jolt598 = 0;
+          else if (pj > 0) {
+            const a = (s.joltAmp598 || 0.5) * Math.sin(pj * Math.PI) * (1 - pj);
+            sq580y += 0.09 * a; sq580x -= 0.05 * a; hop580 -= CS * 0.05 * a;
+          }
+        }
         let px = s.x * CW + CW / 2, py = s.y * CH + CH / 2 + bob + hop580;
         if (s.vib > t && !reduce) { px += (Math.random() - .5) * CS * .09; py += (Math.random() - .5) * CS * .09; } // 1.9.372 colour-bomb targets vibrate
         if (s.t.s && !s.pop && !crushing && (isCandy(s.t) || isBomb(s.t))) drawSpecialGlow(s.t, px, py, R, t, s.al);
@@ -12009,6 +12058,21 @@ placeWorldStops(MAP_STOPS);
         const g = octx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 70);
         g.addColorStop(0, rgbaOf(p.col, 0.55 * (1 - q))); g.addColorStop(1, rgbaOf(p.col, 0));
         octx.fillStyle = g; octx.beginPath(); octx.arc(p.x, p.y, 70, 0, Math.PI * 2); octx.fill();
+      } else if (p.k === 'fb') {
+        p.vy += 280 * dt; p.vx *= (1 - 0.8 * dt);
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot = (p.rot || 0) + (p.vr || 0) * dt;
+        if (p.y > ovH + 24) continue;
+        octx.save(); octx.translate(p.x, p.y); octx.rotate(p.rot || 0);
+        octx.globalAlpha = q > 0.75 ? (1 - q) / 0.25 : 0.95;
+        octx.fillStyle = p.col;
+        drawFruitBit598(octx, p.shape | 0, p.w || 8);
+        octx.restore();
+      } else if (p.k === 'fr') {
+        const R = 16 + 64 * easeOut(q);
+        octx.globalAlpha = (1 - q) * 0.5;
+        octx.strokeStyle = p.col; octx.lineWidth = Math.max(1, 3 * (1 - q));
+        octx.beginPath(); octx.arc(p.x, p.y, R, 0, Math.PI * 2); octx.stroke();
+        octx.globalAlpha = 1;
       }
       keep.push(p);
     }
@@ -15314,6 +15378,31 @@ placeWorldStops(MAP_STOPS);
     for (let k = 1; k <= n && k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
     ctx.stroke();
   }
+  // 1.9.598 Nearby fruit give a small sympathetic bounce when a cascade keeps going.
+  function chainJolt598(s) {
+    if (reduce || !s) return;
+    const cas = (s.cascade | 0) || 1;
+    if (cas < 2 && !s.combo) return;
+    const popped = s.popped || [];
+    if (popped.length < 3) return;
+    const amp = Math.min(1, 0.4 + (cas - 1) * 0.14 + (s.combo ? 0.25 : 0));
+    const t0 = now();
+    let n = 0;
+    for (const sp of sprites.values()) {
+      if (n >= 8 || sp.pop || sp.tw || !sp.t || sp.t.boss) continue;
+      let best = 99;
+      const lim = Math.min(12, popped.length);
+      for (let i = 0; i < lim; i++) {
+        const p = popped[i];
+        const d = Math.abs((sp.r | 0) - p.r) + Math.abs((sp.c | 0) - p.c);
+        if (d > 0 && d < best) best = d;
+      }
+      if (best > 2) continue;
+      sp.jolt598 = t0 + best * 30;
+      sp.joltAmp598 = amp * (best === 1 ? 1 : 0.6);
+      n++;
+    }
+  }
   async function showStep(s, i, opt) {
     if (i === 0) voiceMoveNo561++;
     opt = opt || {};
@@ -15362,6 +15451,7 @@ placeWorldStops(MAP_STOPS);
       // 1.9.219 Freed green vines snaps into dark twisty bits.
       if (p.liq && !reduce) for (let k = 0; k < 6; k++) { const a = k * 1.05 + Math.random() * .4, v = .6 + Math.random() * .5; pushFx({ type: 'shard', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - .4, rot: a, vr: (Math.random() - .5) * 12, sz: .09, col: k % 2 ? '#22c443' : '#0b5a1c', t0: t, dur: 620 }); }
     }
+    try { chainJolt598(s); } catch (e) { }
     // 1.9.508 Pop cleared chocolate (and finished icing) sprites. applyStep has already
     // nulled the board cell, so find the leftover slab by position. Before this, showStep
     // only popped matched sweets and special-cased bubbles/boss, so the 1.9.507 full-cell
@@ -16279,8 +16369,9 @@ placeWorldStops(MAP_STOPS);
     playSting();
     cheer('Goal achieved!', 'yay');
     if (musicOn) { loadBuf('win'); loadBuf('yum'); loadBuf('clear'); }
-    // 1.9.218 Confetti and the first fireworks as the goal lands.
-    ovFit(); confetti(80, ovW / 2, ovH * 0.42, { speed: 520 }); fireworks(2, { gap: 320 });
+    // 1.9.218 Confetti and the first fireworks as the goal lands. 1.9.598 adds a short country-fruit burst.
+    ovFit(); confetti(48, ovW / 2, ovH * 0.42, { speed: 520 }); fireworks(2, { gap: 320 });
+    try { fruitFinale598(1); } catch (e) { }
     await crushWait(reduce ? 200 : 900);
     if ($('goalban')) $('goalban').classList.add('playing');
     if (crush) { crush.left594 = st ? st.moves : 0; crush.t594 = now(); }
@@ -16314,6 +16405,47 @@ placeWorldStops(MAP_STOPS);
     if (musicOn) playEndSong(endSongKind(winInfo));
     await showEnd({ animateStars: true });
   }
+  function drawFruitBit598(c, shape, w) {
+    if (shape === 1) {
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, w, -0.7, 0.7); c.closePath(); c.fill();
+      c.save(); c.globalAlpha *= 0.65; c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke(); c.restore();
+    } else if (shape === 2) {
+      c.beginPath(); c.ellipse(0, 0, w * 0.34, w * 0.72, 0.5, 0, Math.PI * 2); c.fill();
+    } else {
+      c.beginPath(); c.arc(0, w * 0.05, w * 0.55, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      c.beginPath(); c.arc(-w * 0.16, -w * 0.12, w * 0.16, 0, Math.PI * 2); c.fill();
+    }
+  }
+  function finalePalette598(n) {
+    const ctry = countryForLevel(n) || '';
+    if (/Japan|Korea|China|Taiwan|Hong Kong|Macau/.test(ctry)) return ['#ff8fb8', '#fff4f8', '#e23b6a', '#ffd0e4', '#ffb7d5'];
+    if (/Russia|Mongolia|Kyrgyzstan|Kazakhstan|Switzerland|Georgia|Armenia/.test(ctry)) return ['#ffffff', '#d7ecff', '#9fd0ff', '#fff6c8', '#eef6ff'];
+    if (/Zealand|Australia|Fiji|Tonga|Samoa|Cook|Hawaii|Vanuatu|Greece|Italy|Spain|Portugal|Cyprus/.test(ctry)) return ['#7ee7ff', '#ffffff', '#ffe566', '#5dffb0', '#ffd27a'];
+    if (/Thailand|India|Vietnam|Malaysia|Brazil|Mexico|Colombia|Cuba|Jamaica|Peru|Egypt|Morocco/.test(ctry)) return ['#ffb347', '#ffe566', '#ff6b88', '#7dffb0', '#fff6d0'];
+    return ['#ff6b88', '#ffb347', '#ffe566', '#5dff7a', '#d894ff', '#ffffff'];
+  }
+  function fruitFinale598(power) {
+    if (reduce || !ovStart()) return;
+    ovFit();
+    const n = (st && st.lv && st.lv.n) || 1;
+    const cols = finalePalette598(n);
+    const bursts = power > 1 ? 5 : 3;
+    const bits = power > 1 ? 14 : 10;
+    for (let b = 0; b < bursts; b++) {
+      const x = ovW * (0.16 + ((b * 0.17) % 0.68));
+      const y = ovH * (0.14 + (b % 3) * 0.07);
+      setTimeout(function () {
+        if (reduce) return;
+        const t0 = now(), col = cols[b % cols.length];
+        ovPush({ k: 'fr', x: x, y: y, col: col, t0: t0, life: 280 });
+        for (let i = 0; i < bits; i++) {
+          const a = (i / bits) * Math.PI * 2 + b * 0.2, sp = 110 + (i % 5) * 26;
+          ovPush({ k: 'fb', x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 36, col: cols[(i + b) % cols.length], shape: i % 3, rot: a, vr: i % 2 ? 4 : -4, w: 6 + (i % 3) * 2, t0: t0, life: 880 + (i % 4) * 110 });
+        }
+      }, b * 150);
+    }
+  }
   // Sugar Crush finale: a big candy banner while fireworks and confetti erupt over the board.
   async function sugarCrushFinale() {
     if (!st) return;
@@ -16321,8 +16453,9 @@ placeWorldStops(MAP_STOPS);
     playSting();
     cheer('Fruit Frenzy!', 'succulent');
     ovFit();
-    fireworks(6, { gap: 220 });
-    confetti(110, ovW / 2, -10, { down: true, speed: 260, wide: ovW });
+    fireworks(4, { gap: 220 });
+    confetti(64, ovW / 2, -10, { down: true, speed: 260, wide: ovW });
+    try { fruitFinale598(2); } catch (e) { }
     await crushWait(reduce ? 400 : 1700);
     hideCrushBan();
   }
@@ -16647,10 +16780,25 @@ placeWorldStops(MAP_STOPS);
     bits.push({ cls: 'p', icon: '🍬', text: ((g && g.score) || 0).toLocaleString('en-NZ') + ' pts' });
     return bits.map(function (x, i) { return '<span class="lootchip ' + x.cls + '" style="--i:' + i + '"><i>' + x.icon + '</i>' + x.text + '</span>'; }).join('');
   }
+  function paintDestStamp598(lv, won) {
+    const el = $('endstamp598');
+    if (!el) return;
+    el.classList.remove('go');
+    if (!won || !lv || (st && (st.daily || st.challenge || st.shopRush || st.marketRush))) { el.hidden = true; return; }
+    const stop = MAP_STOPS[(lv.n | 0) - 1];
+    const place = (stop && stop.place) || '';
+    const country = countryForLevel(lv.n) || '';
+    const flag = flagEmoji(COUNTRY_CC[country] || '');
+    const title = place || country || 'Next stop';
+    el.innerHTML = '<b>' + (flag ? flag + ' ' : '') + escAttr(title) + '</b>' + (country && place ? '<i>' + escAttr(country) + '</i>' : '<i>POSTCARD</i>');
+    el.hidden = false;
+    if (!reduce) { void el.offsetWidth; el.classList.add('go'); }
+  }
   async function showEnd(opts) {
     if (!st) return;
     opts = opts || {};
     const won = st.won, n = st.stars || 0, lv = st.lv;
+    try { const stamp0 = $('endstamp598'); if (stamp0) { stamp0.hidden = true; stamp0.classList.remove('go'); } } catch (e) { }
     if (!won) playLoseSfx();
     try {
       const P = root.PixFx;
@@ -16740,6 +16888,7 @@ placeWorldStops(MAP_STOPS);
     else if (st.timerExpired) setWordEl($('endtitle'), "Time's up!");
     else if (st.fuseBlown) { const et = $('endtitle'); if (et) { et.classList.remove('has-art'); et.textContent = 'Boom! A bomb went off'; } }
     else setWordEl($('endtitle'), 'So close!');
+    try { paintDestStamp598(lv, won); } catch (e) { }
     if (fly) {
       $('endstars').innerHTML = starsRowHtml(n, true);
     } else {
@@ -20970,8 +21119,10 @@ placeWorldStops(MAP_STOPS);
   function goalEls594() { const h = $('cditems'); return h ? Array.prototype.slice.call(h.querySelectorAll('.cd-item')) : []; }
   function bump594(el) {
     if (!el) return;
-    el.classList.remove('bump594'); void el.offsetWidth; el.classList.add('bump594');
-    setTimeout(function () { el.classList.remove('bump594'); }, 420);
+    const icon = el.querySelector('.cd-icon');
+    el.classList.remove('bump594'); if (icon) icon.classList.remove('glow598');
+    void el.offsetWidth; el.classList.add('bump594'); if (icon) icon.classList.add('glow598');
+    setTimeout(function () { el.classList.remove('bump594'); if (icon) icon.classList.remove('glow598'); }, 520);
   }
   function boardPt594(r, c) {
     const b = cv.getBoundingClientRect();
@@ -21116,6 +21267,7 @@ placeWorldStops(MAP_STOPS);
     window.SugarRush = window.SugarRush || {};
     window.SugarRush.skill592 = { score: skillScore592, plan: function (n) { const lv = LEVELS[(n | 0) - 1]; return plan592(lv, adaptGet573(lv.n)); }, read: read592, key: SKILL_KEY_592 };
   })();
+  try { root.__sr598 = { finale: fruitFinale598, sky: sky598 }; } catch (e) { }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 // 1.9.275 Load the map extras even if the page was saved before the script tag existed.
@@ -21124,7 +21276,7 @@ placeWorldStops(MAP_STOPS);
   function ensureMapExtras() {
     if (document.querySelector('script[src*="sugar-rush-map"]')) return;
     var s = document.createElement('script');
-    s.src = 'sugar-rush-map.js?v=1.9.596'; // 1.9.590-preview was pinned to 1.9.319
+    s.src = 'sugar-rush-map.js?v=1.9.598'; // 1.9.590-preview was pinned to 1.9.319
     s.async = false;
     document.body.appendChild(s);
   }
@@ -21133,4 +21285,4 @@ placeWorldStops(MAP_STOPS);
 
 })();
 
-/* 1.9.596 */
+/* 1.9.598 */
