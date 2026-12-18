@@ -8002,7 +8002,7 @@ placeWorldStops(MAP_STOPS);
   let soundOn = ls.get('ib-sugar-sound', true), musicOn = ls.get('ib-sugar-music', true), voiceOn = ls.get('ib-sugar-voice', true);
   let screen = 'map', lvNum = 1, st = null, pendingLv = 1;
   let demo = null, demoLive = false, demoTaps = 0, demoTapAt = 0, demoTapTimer = 0, demoSwallow = 0, demoFast = false; // preview INF-169 self-play demo
-  let busy = false, sel = null, down = null, lastAct = performance.now();
+  let busy = false, sel = null, down = null, lastAct = performance.now(), drawLift599 = 0, frenzyAura599 = false;
   let post589 = null, draw589 = null, fresh589 = null; let draw590 = null; // 1.9.590 new level mechanics overlay // 1.9.589 pokie-style extras (set further down)
   let sprites = new Map(), fx = [], hintMove = null;
   let winInfo = { newBadge: false, yum: false };
@@ -10100,7 +10100,16 @@ placeWorldStops(MAP_STOPS);
     if (t.bub > 0) { drawBubbled(t, x, y, R, sc, al, wob); return; }
     ctx.save(); ctx.translate(x, y); if (wob) ctx.rotate(wob); ctx.scale(sc, sc); ctx.globalAlpha = al;
     ctx.fillStyle = 'rgba(28,6,48,.26)'; ctx.beginPath(); ctx.ellipse(0, R * .96, R * .8, R * .13, 0, 0, Math.PI * 2); ctx.fill();
-    if (!t.ing) { ctx.save(); const sh594 = ctx.createRadialGradient(0, R * .94, R * .08, 0, R * .94, R * 1.02); sh594.addColorStop(0, 'rgba(32,6,58,.40)'); sh594.addColorStop(.55, 'rgba(32,6,58,.16)'); sh594.addColorStop(1, 'rgba(32,6,58,0)'); ctx.fillStyle = sh594; ctx.translate(0, R * .94); ctx.scale(1, .28); ctx.beginPath(); ctx.arc(0, 0, R * 1.02, 0, Math.PI * 2); ctx.fill(); ctx.restore(); } // 1.9.598 soft contact shadow, grounded under the fruit
+    if (!t.ing) {
+      // 1.9.599 Contact shadow. A touch or drag lifts the fruit and softens the shadow off to one side.
+      ctx.save();
+      const lift = drawLift599 ? 1 : 0;
+      const sx = R * lift * 0.22, sy = R * (0.96 + lift * 0.26), rad = R * (lift ? 1.18 : 1.06), a0 = lift ? 0.2 : 0.42;
+      const sh = ctx.createRadialGradient(sx, sy, R * .05, sx, sy, rad);
+      sh.addColorStop(0, 'rgba(32,6,58,' + a0 + ')'); sh.addColorStop(.55, 'rgba(32,6,58,' + (a0 * .38) + ')'); sh.addColorStop(1, 'rgba(32,6,58,0)');
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(sx, sy, rad, rad * (lift ? .34 : .28), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     if (t.plant) { drawPlant(t, R); ctx.restore(); return; } // 1.9.556 PREVIEW planted seed
     if (t.s === 'bee') {
       drawSeed(R * 1.12); // 1.9.547 the 2x2-square special is a Seed now (internal name stays 'bee')
@@ -11075,23 +11084,39 @@ placeWorldStops(MAP_STOPS);
     ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(R * .42, R * .3, R * .06, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  // Specials glow and pulse behind the sweet; the sprinkle bomb gets a turning rainbow ring.
+  // 1.9.599 Specials wear a tight rhythmic rim. It stays on the fruit edge so neighbours stay readable.
   function drawSpecialGlow(t, x, y, R, time, al) {
-    const pulse = reduce ? 0.6 : 0.55 + 0.45 * Math.sin(time / 260 + (t.id || 0));
+    const base = Math.max(0, Math.min(1, al));
+    const still = reduce || (doc.body && doc.body.classList.contains('sr-reduce'));
+    const phase = (t.id || 0) * 0.9;
+    const wave = still ? 0.7 : (0.48 + 0.52 * (0.5 + 0.5 * Math.sin(time / 540 + phase)));
+    const col = t.c < 0 ? '#ffe14a' : ((COL[t.c] && COL[t.c][1]) || '#fff');
     ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(1, al)) * (0.5 + 0.4 * pulse);
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = base * (0.28 + 0.45 * wave);
+    ctx.strokeStyle = rgbaOf(col, 0.55);
+    ctx.lineWidth = Math.max(2.2, R * 0.16);
+    ctx.beginPath();
+    if (t.s === 'w') rr(x - R * 0.98, y - R * 0.98, R * 1.96, R * 1.96, R * 0.34);
+    else ctx.arc(x, y, R * 1.02, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = base * (0.55 + 0.4 * wave);
+    ctx.strokeStyle = t.c < 0 ? '#fff' : col;
+    ctx.lineWidth = Math.max(1.15, R * 0.055);
+    ctx.beginPath();
+    if (t.s === 'w') rr(x - R * 0.98, y - R * 0.98, R * 1.96, R * 1.96, R * 0.34);
+    else ctx.arc(x, y, R * 1.02, 0, Math.PI * 2);
+    ctx.stroke();
     if (t.c < 0) {
-      const rot = reduce ? 0 : time / 900;
-      ctx.lineWidth = R * .16;
+      const rot = still ? 0.6 : time / 1500;
+      ctx.lineWidth = Math.max(1.6, R * 0.08);
       for (let i = 0; i < 6; i++) {
-        ctx.strokeStyle = COL[i][1];
-        ctx.beginPath(); ctx.arc(x, y, R * 1.2, rot + i * Math.PI / 3, rot + (i + 1) * Math.PI / 3 - 0.12); ctx.stroke();
+        ctx.globalAlpha = base * (0.45 + 0.4 * wave);
+        ctx.strokeStyle = COL[i][0];
+        ctx.beginPath();
+        ctx.arc(x, y, R * 1.05, rot + i * Math.PI / 3, rot + (i + 0.62) * Math.PI / 3);
+        ctx.stroke();
       }
-    } else {
-      const col = COL[t.c][1];
-      const g = ctx.createRadialGradient(x, y, R * .3, x, y, R * 1.5);
-      g.addColorStop(0, rgbaOf(col, .7)); g.addColorStop(.6, rgbaOf(col, .25)); g.addColorStop(1, rgbaOf(col, 0));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 1.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
   }
@@ -11320,6 +11345,14 @@ placeWorldStops(MAP_STOPS);
       ctx.restore();
       ctx.strokeStyle = 'rgba(236, 216, 255, .52)'; ctx.lineWidth = Math.max(1.1, DPR * 1.0);
       rr(tx + .5, ty + .5, tw2 - 1, th2 - 1, rad); ctx.stroke();
+      // 1.9.599 Inner bevel: a light top lip and a darker foot so each tile reads as a raised sweet tile.
+      ctx.save();
+      rr(tx + 1.2, ty + 1.2, tw2 - 2.4, th2 - 2.4, Math.max(2, rad - 1.2)); ctx.clip();
+      ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.lineWidth = Math.max(1, DPR * 0.85);
+      ctx.beginPath(); ctx.moveTo(tx + rad * 0.7, ty + 2.1); ctx.lineTo(tx + tw2 - rad * 0.7, ty + 2.1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(36, 8, 76, .28)';
+      ctx.beginPath(); ctx.moveTo(tx + rad * 0.55, ty + th2 - 2.3); ctx.lineTo(tx + tw2 - rad * 0.55, ty + th2 - 2.3); ctx.stroke();
+      ctx.restore();
       ctx.restore();
     }
     if (flow > 0) {
@@ -11594,6 +11627,39 @@ placeWorldStops(MAP_STOPS);
   function quickNextWhy(n) { return { news: !!newsFor(n), hard: hardOf(n), tut: !!tutorialFor(n), open: prog.open, allows: sessionLevelAccess.allows(n, prog.open) }; }
   // ===== end 1.9.511 =====
   let idleDanceAmt = 0, idleBusyAt = 0;
+  // 1.9.599 Warm juice rim on the board while Frenzy is nearly full or firing. Drawn in the board frame, so the HUD does not move.
+  function drawFrenzyAura599(t) {
+    if (!frenzyAura599 || !st) return;
+    const still = reduce || (doc.body && doc.body.classList.contains('sr-reduce'));
+    const bb = bBox596(st && st.mask);
+    const x0 = bb.c0 * CW, y0 = bb.r0 * CH;
+    const pulse = still ? 0.4 : (0.32 + 0.28 * (0.5 + 0.5 * Math.sin(t / 280)));
+    const rim = Math.max(4 * DPR, CS * 0.075);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const edge = function (x, y, w, h, ax, ay, bx, by) {
+      const g = ctx.createLinearGradient(ax, ay, bx, by);
+      g.addColorStop(0, 'rgba(255, 236, 160,' + pulse + ')');
+      g.addColorStop(0.5, 'rgba(255, 170, 48,' + (pulse * 0.45) + ')');
+      g.addColorStop(1, 'rgba(255, 120, 40, 0)');
+      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    };
+    edge(x0, y0, W, rim * 3, x0, y0, x0, y0 + rim * 3);
+    edge(x0, y0 + H - rim * 3, W, rim * 3, x0, y0 + H, x0, y0 + H - rim * 3);
+    edge(x0, y0, rim * 3, H, x0, y0, x0 + rim * 3, y0);
+    edge(x0 + W - rim * 3, y0, rim * 3, H, x0 + W, y0, x0 + W - rim * 3, y0);
+    if (!still) {
+      const u = (t % 1400) / 1400, sx = x0 + (u * 1.35 - 0.18) * W;
+      const sg = ctx.createLinearGradient(sx - CS * 0.7, y0, sx + CS * 0.7, y0);
+      sg.addColorStop(0, 'rgba(255,255,255,0)');
+      sg.addColorStop(0.5, 'rgba(255, 250, 214, .65)');
+      sg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(x0, y0, W, rim * 1.8);
+      ctx.fillRect(x0, y0 + H - rim * 1.8, W, rim * 1.8);
+    }
+    ctx.restore();
+  }
   function frame() {
     if (screen === 'game' && st) {
       if (!livePaused && !coach && tickTimer(st, Date.now())) hud();
@@ -11682,7 +11748,7 @@ placeWorldStops(MAP_STOPS);
         if (!reduce && !s.tw && !s.pop && !s.grow && s.t && s.t.c >= -1 && !s.t.boss && !s.t.ing && !s.t.choco && !(s.t.ice > 0)) life598 = idlePhase598(s.t.id || 0, t);
         if (idleDanceAmt > 0 && !s.tw && !s.pop && !s.grow && s.t.c >= -1 && !s.t.boss) wob = Math.sin(idleNow / 1700 * 6.2832 + ((s.t.id * 2.399) % 6.2832)) * 0.06 * idleDanceAmt;
         else if (!s.t.s && life598.wob) wob = life598.wob;
-        if (hint && !reduce && hint.some(h => h[0] === s.r && h[1] === s.c)) wob = Math.sin(t / 180) * .12;
+        if (hint && !reduce && hint.some(h => h[0] === s.r && h[1] === s.c)) wob = Math.sin(t / 420) * 0.05;
         // A barely-there breath, plus an occasional lift. Squash-and-rebound when a sweet lands.
         let bob = 0, land = 1;
         if (!reduce && !s.tw && !s.pop) bob = Math.sin(t / 980 + (s.t.id || 0) * 1.37) * CS * 0.006 - life598.bob * CS * 0.03;
@@ -11711,6 +11777,27 @@ placeWorldStops(MAP_STOPS);
           }
         }
         let px = s.x * CW + CW / 2, py = s.y * CH + CH / 2 + bob + hop580;
+        // 1.9.599 Idle hint: a small rhythmic nudge toward the other fruit in the pair.
+        if (hint && !reduce && !s.tw && !s.pop && hint.length >= 2) {
+          let hi = -1;
+          for (let hk = 0; hk < hint.length; hk++) if (hint[hk][0] === s.r && hint[hk][1] === s.c) hi = hk;
+          if (hi >= 0) {
+            const pr = hint[hi === 0 ? 1 : 0];
+            const amp = Math.sin(t / 420) * CS * 0.055;
+            const ddx = pr[1] - s.c, ddy = pr[0] - s.r, dl = Math.hypot(ddx, ddy) || 1;
+            px += ddx / dl * amp; py += ddy / dl * amp;
+          }
+        }
+        let liftSc = 1;
+        if (!reduce && !s.pop && !s.tw) {
+          const held = !!(down && down.p && down.p[0] === s.r && down.p[1] === s.c && !busy);
+          const picked = !held && !!(sel && !busy && sel[0] === s.r && sel[1] === s.c);
+          if (held || picked) {
+            liftSc = held ? 1.1 : 1.06;
+            py -= CS * (held ? 0.1 : 0.05);
+            if (held) { px += (down.nx || 0) * CS * 0.16; py += (down.ny || 0) * CS * 0.16; }
+          }
+        }
         if (s.vib > t && !reduce) { px += (Math.random() - .5) * CS * .09; py += (Math.random() - .5) * CS * .09; } // 1.9.372 colour-bomb targets vibrate
         if (s.t.s && !s.pop && !crushing && (isCandy(s.t) || isBomb(s.t))) drawSpecialGlow(s.t, px, py, R, t, s.al);
         if (st.marketRush && st.market && !s.pop) {
@@ -11744,6 +11831,7 @@ placeWorldStops(MAP_STOPS);
         if (s.hl && s.pop) drawHl561(px, py, R, (t - s.pop) / (hlMs561() || 1), 0);
         // 1.9.594-preview: elastic stretch while swapping, gentle squash/bounce while selected.
         let sq594x = sq580x, sq594y = sq580y;
+        if (liftSc !== 1) { sq594x *= liftSc; sq594y *= liftSc; }
         if (!reduce && !s.pop) {
           if (s.tw && s.sw594 && s.tw.ease !== easeIn) {
             const pw = Math.max(0, Math.min(1, (t - s.tw.t0) / s.tw.dur));
@@ -11767,7 +11855,9 @@ placeWorldStops(MAP_STOPS);
           if (s.spin594) { const pr = (t - s.spin594) / 520; if (pr >= 1) s.spin594 = 0; else if (pr > 0) { const e = 1 - Math.pow(1 - pr, 3); rot594 += e * Math.PI * 2 * (s.spinDir594 || 1); } }
         }
         if (rot594) { ctx.save(); ctx.translate(px, py); ctx.rotate(rot594); ctx.translate(-px, -py); }
+        drawLift599 = liftSc > 1 ? 1 : 0;
         drawSweet(s.t, px, py, R, s.sc * land, s.al, wob);
+        drawLift599 = 0;
         if (rot594) ctx.restore();
         if (sq594x !== 1 || sq594y !== 1) ctx.restore();
         if (s.hl && s.pop) drawHl561(px, py, R, (t - s.pop) / (hlMs561() || 1), 1);
@@ -11962,6 +12052,7 @@ placeWorldStops(MAP_STOPS);
       }
       fx = fx.filter(f => t - f.t0 < f.dur);
       for (const [id, s] of sprites) if (s.pop && t - s.pop > 230 * SP + (s.hl ? hlMs561() : 0)) sprites.delete(id);
+      drawFrenzyAura599(t);
       presentBoard();
     }
     tickOverlay(now());
@@ -12741,7 +12832,8 @@ placeWorldStops(MAP_STOPS);
       const timedLow = stt.lv && stt.lv.timer && stt.timerLeft <= 15 && stt.timerLeft > 0;
       mc.classList.toggle('timer', !!(stt.lv && stt.lv.timer));
       mc.classList.toggle('low', timedLow || (stt.moves <= 5 && stt.moves > 0 && !goalsMet(stt)));
-    } else if (mc) mc.classList.remove('low');
+      mc.classList.toggle('tense', !timedLow && stt.moves > 0 && stt.moves <= 3 && !goalsMet(stt));
+    } else if (mc) { mc.classList.remove('low'); mc.classList.remove('tense'); }
   }
   // 1.9.377 Start-card goals from the level definition (not live play state).
   const COUNTRY_CC = { 'New Zealand':'NZ','Cook Islands':'CK',Tonga:'TO',Samoa:'WS',Australia:'AU','Papua New Guinea':'PG','Solomon Islands':'SB',Vanuatu:'VU',Fiji:'FJ','New Caledonia':'NC',Indonesia:'ID',Vietnam:'VN',Malaysia:'MY',Thailand:'TH',Myanmar:'MM',India:'IN',Nepal:'NP',Bangladesh:'BD','Sri Lanka':'LK',Singapore:'SG',Cambodia:'KH',Philippines:'PH',Laos:'LA',Bhutan:'BT',Pakistan:'PK',Afghanistan:'AF',Iran:'IR',Uzbekistan:'UZ',Kazakhstan:'KZ',China:'CN',Taiwan:'TW',Japan:'JP','South Korea':'KR',Palau:'PW','Federated States of Micronesia':'FM','Marshall Islands':'MH',Nauru:'NR',Kiribati:'KI',Russia:'RU',Mongolia:'MN',Kyrgyzstan:'KG',Oman:'OM','United Arab Emirates':'AE','Saudi Arabia':'SA',Iraq:'IQ',Yemen:'YE',Turkmenistan:'TM',Tajikistan:'TJ',Maldives:'MV','Timor-Leste':'TL',Qatar:'QA',Kuwait:'KW',Bahrain:'BH',Jordan:'JO',Brunei:'BN',Azerbaijan:'AZ',Georgia:'GE',Armenia:'AM',Turkey:'TR',Cyprus:'CY',Lebanon:'LB',Egypt:'EG',Greece:'GR',Italy:'IT',Switzerland:'CH',France:'FR',Spain:'ES',Portugal:'PT',Morocco:'MA' };
@@ -13329,23 +13421,45 @@ placeWorldStops(MAP_STOPS);
     el.hidden = false;
   }
   function drawHintGlow(move, t, under) {
-    // 1.9.594-preview: a soft glossy sheen rolls across the hinted fruit instead of a pulsing outline.
-    if (!move || under) return;
-    const cyc = reduce ? -1 : (((t || now()) % 2600) / 2600);
+    // 1.9.599 Warm breathing glow on the suggested pair, plus a small arrow on the shared edge.
+    if (!move || !move.length) return;
+    const still = reduce || (doc.body && doc.body.classList.contains('sr-reduce'));
+    const breathe = still ? 0.62 : (0.4 + 0.6 * (0.5 + 0.5 * Math.sin((t || now()) / 420)));
+    if (under) {
+      for (const p of move) {
+        const cx = p[1] * CW + CW / 2, cy = p[0] * CH + CH / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.22 + 0.2 * breathe;
+        const g = ctx.createRadialGradient(cx, cy, CS * 0.08, cx, cy, CS * 0.58);
+        g.addColorStop(0, 'rgba(255, 220, 130, .9)');
+        g.addColorStop(1, 'rgba(255, 150, 50, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(cx, cy + CS * 0.08, CW * 0.4, CH * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      return;
+    }
     for (const p of move) {
       const x = p[1] * CW, y = p[0] * CH;
       ctx.save();
-      ctx.fillStyle = 'rgba(255, 236, 170, .16)';
-      rr(x + 3, y + 3, CW - 6, CH - 6, CS * .22); ctx.fill();
-      ctx.strokeStyle = 'rgba(255, 226, 120, .55)'; ctx.lineWidth = 2 * DPR;
-      rr(x + 3, y + 3, CW - 6, CH - 6, CS * .22); ctx.stroke();
-      if (cyc >= 0 && cyc < .62) {
-        const u = cyc / .62, sx = x - CW * .6 + u * CW * 2.2;
-        rr(x + 3, y + 3, CW - 6, CH - 6, CS * .22); ctx.clip();
-        const g = ctx.createLinearGradient(sx - CW * .35, y, sx + CW * .35, y + CH);
-        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = g; ctx.fillRect(x, y, CW, CH);
-      }
+      ctx.globalAlpha = 0.35 + 0.4 * breathe;
+      ctx.strokeStyle = 'rgba(255, 214, 110, .95)';
+      ctx.lineWidth = Math.max(1.5, 1.6 * DPR);
+      rr(x + 4, y + 4, CW - 8, CH - 8, CS * .2); ctx.stroke();
+      ctx.restore();
+    }
+    if (move.length >= 2) {
+      const a = move[0], z = move[1];
+      const mx = (a[1] + z[1] + 1) * CW / 2, my = (a[0] + z[0] + 1) * CH / 2;
+      const ang = Math.atan2((z[0] - a[0]) * CH, (z[1] - a[1]) * CW);
+      const n = still ? 0 : Math.sin((t || now()) / 420) * CS * 0.06;
+      ctx.save();
+      ctx.translate(mx, my); ctx.rotate(ang); ctx.translate(n, 0);
+      ctx.globalAlpha = 0.55 + 0.35 * breathe;
+      ctx.fillStyle = '#ffe7a8';
+      ctx.beginPath();
+      ctx.moveTo(CS * 0.1, 0); ctx.lineTo(-CS * 0.06, -CS * 0.07); ctx.lineTo(-CS * 0.06, CS * 0.07); ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
   }
@@ -13455,6 +13569,38 @@ placeWorldStops(MAP_STOPS);
     tut = { active: true, i: opts.step || 0, n: n };
     showTutStep(tut.i);
   }
+  // 1.9.599 A short destination toast the first time a country opens. It never takes taps.
+  let countryToastTimer = 0;
+  function countryToast599(n) {
+    n = n | 0;
+    if (!n) return;
+    if (tut && tut.active) return;
+    const country = countryForLevel(n);
+    if (!country) return;
+    if (n > 1 && countryForLevel(n - 1) === country) return;
+    const stop = MAP_STOPS[n - 1];
+    const place = (stop && stop.place) || country;
+    let el = $('sr599-dest');
+    if (!el) {
+      el = doc.createElement('div');
+      el.id = 'sr599-dest';
+      el.setAttribute('role', 'status');
+      doc.body.appendChild(el);
+    }
+    const flag = flagEmoji(COUNTRY_CC[country] || '');
+    el.innerHTML = '<b>' + (flag ? flag + ' ' : '') + escAttr(place) + '</b><span>' + escAttr(country) + '</span>';
+    const still = reduce || (doc.body && doc.body.classList.contains('sr-reduce'));
+    el.hidden = false;
+    el.classList.toggle('still', !!still);
+    el.classList.remove('on');
+    if (!still) void el.offsetWidth;
+    el.classList.add('on');
+    if (countryToastTimer) clearTimeout(countryToastTimer);
+    countryToastTimer = setTimeout(function () {
+      el.classList.remove('on');
+      countryToastTimer = setTimeout(function () { if (el && !el.classList.contains('on')) el.hidden = true; }, still ? 0 : 380);
+    }, still ? 1100 : 2300);
+  }
   function bootLevel(n, opt) {
     opt = opt || {};
     challengeRun = opt.challengeCountry ? { country: opt.challengeCountry, pieces: (postcardProgress.countries[opt.challengeCountry] || { pieces: [] }).pieces.slice() } : null;
@@ -13543,6 +13689,7 @@ placeWorldStops(MAP_STOPS);
     if (musicOn) playKind(wantKind());
     revealSugarUi();
     scrollPastGameChrome();
+    if (!opt.tutorial && !opt.restore) { try { countryToast599(n); } catch (e) { } }
     if (!opt.tutorial && voiceLive()) {
       setTimeout(function () { if (st && !st.over && screen === 'game' && voiceLive()) playAnnouncer('start'); }, 280);
     }
@@ -15563,9 +15710,14 @@ placeWorldStops(MAP_STOPS);
     voiceStepFlush567(); // 1.9.567
     try { shakeMajor569(s, i); } catch (e) { }
     if (opt.shake !== false) {
-      // 1.9.285 Bigger feedback: colour-bomb combos and huge clears get a heavy shake and a flash; long cascades build up.
+      // 1.9.599 Cascades build a small shake. Big combos still take the heavy one.
+      const cas = s.cascade || ((i || 0) + 1);
       const lvl = shakeLevel([s]), huge = !!s.combo || s.popped.length >= 24;
-      shake(huge ? 3 : lvl >= 2 ? 2 : (i >= 4 ? 2 : i >= 2 ? 1 : lvl));
+      if (huge) shake(3);
+      else if (cas >= 4) shake(2);
+      else if (cas >= 3) shake(1);
+      else if (cas >= 2) shake(0);
+      else if (lvl) shake(lvl);
       if (huge && !reduce) fx.push({ type: 'screenflash', t0: t, dur: 380, col: '#fff6c8' });
     }
     if ((s.madeTiles || []).some(function (m) { return madeKind(m) === 'bee'; })) { try { maybeSeedTip(); } catch (e) { } }
@@ -15601,13 +15753,14 @@ placeWorldStops(MAP_STOPS);
   // Screen shake on big combos (none with reduced motion). Shakes the tray, not the page.
   let shakeT = 0;
   function shake(level) {
-    if (reduce || !level) return;
+    if (reduce || !(level >= 0)) return;
     const el = doc.querySelector('#game .tray');
     if (!el) return;
     if ((el.classList.contains('shk2') || el.classList.contains('shk3')) && level < 2) return;
-    el.classList.remove('shk1', 'shk2', 'shk3'); void el.offsetWidth; el.classList.add(level >= 3 ? 'shk3' : level >= 2 ? 'shk2' : 'shk1');
+    el.classList.remove('shk0', 'shk1', 'shk2', 'shk3'); void el.offsetWidth;
+    el.classList.add(level >= 3 ? 'shk3' : level >= 2 ? 'shk2' : level >= 1 ? 'shk1' : 'shk0');
     if (shakeT) clearTimeout(shakeT);
-    shakeT = setTimeout(function () { el.classList.remove('shk1', 'shk2', 'shk3'); }, 640);
+    shakeT = setTimeout(function () { el.classList.remove('shk0', 'shk1', 'shk2', 'shk3'); }, level >= 1 ? 640 : 280);
   }
   // ---------- Sweet streak meter ----------
   function addStreak(gain) {
@@ -15623,7 +15776,7 @@ placeWorldStops(MAP_STOPS);
     const el = $('combobadge'); if (!el) return;
     if (!(cas >= 2)) return;
     const x = $('combobadgex'); if (x) x.textContent = cas + '\u00d7';
-    el.className = 'combobadge ' + (cas >= 6 ? 'cg' : cas >= 4 ? 'cy' : 'co');
+    el.className = 'combobadge ' + (cas >= 4 ? 'c4 cg' : cas >= 3 ? 'c3 cy' : 'c2 co');
     el.hidden = false; void el.offsetWidth; el.classList.add('go');
     if (comboBadgeTimer) clearTimeout(comboBadgeTimer);
     comboBadgeTimer = setTimeout(function () { el.hidden = true; el.classList.remove('go'); }, reduce ? 900 : 1500);
@@ -16748,6 +16901,7 @@ placeWorldStops(MAP_STOPS);
     } else {
       await hopRacer(fromN, toN);
     }
+    if (traveling && countryForLevel(fromN) !== countryForLevel(toN)) { try { countryToast599(toN); } catch (e) { } }
     if (traveling) {
       try {
         // 1.9.397 Story film first (once per unlock); skip the SVG trip so the two don't stack. Leave NZ stays at beginLevel(17).
@@ -17050,11 +17204,13 @@ placeWorldStops(MAP_STOPS);
     if (!isOpen(st.mask, r, c) || isHole(st.board[r][c])) return null;
     return [r, c];
   }
-  cv.addEventListener('pointerdown', e => { unlockAudio(); noteActivity(); if (crush && crush.active) { speedCrush(); e.preventDefault(); return; } if (hammerMode) { const hp = cellAt(e); e.preventDefault(); if (hp && !busy) hammerSmash(hp); return; } const p = cellAt(e); if (!p) return; const dt = st.board[p[0]][p[1]]; if (!canSwap(dt)) return; down = { p, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); });
+  cv.addEventListener('pointerdown', e => { unlockAudio(); noteActivity(); if (crush && crush.active) { speedCrush(); e.preventDefault(); return; } if (hammerMode) { const hp = cellAt(e); e.preventDefault(); if (hp && !busy) hammerSmash(hp); return; } const p = cellAt(e); if (!p) return; const dt = st.board[p[0]][p[1]]; if (!canSwap(dt)) return; down = { p, x: e.clientX, y: e.clientY, nx: 0, ny: 0 }; try { cv.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); });
   cv.addEventListener('pointermove', e => {
     if (!down || busy) return;
     const bb = bBox596(st && st.mask);
     const dx = e.clientX - down.x, dy = e.clientY - down.y, br = cv.getBoundingClientRect(), cw = br.width / bb.cols, ch = br.height / bb.rows;
+    down.nx = Math.max(-1, Math.min(1, dx / Math.max(8, cw * 0.85)));
+    down.ny = Math.max(-1, Math.min(1, dy / Math.max(8, ch * 0.85)));
     if (Math.abs(dx) >= Math.abs(dy) ? Math.abs(dx) < cw * .32 : Math.abs(dy) < ch * .32) return;
     const a = down.p, z = Math.abs(dx) > Math.abs(dy) ? [a[0], a[1] + Math.sign(dx)] : [a[0] + Math.sign(dy), a[1]];
     down = null;
@@ -17361,7 +17517,7 @@ placeWorldStops(MAP_STOPS);
 
   root.SugarRush.ui = {
     cascadeFreqs, CASC_SCALE, wsGet, wsSet, wsText, startDaily, dailyPick, dailyRec, nzDay, failsGet, failsSet, lastMoveTargets, specialPairs, quickNextOk, quickNextWhy, applyStreakBoost,
-    state: () => st, attempt, comboTip: maybeComboTip, hud, paintGoalStrip, showEnd, showMap, scrollMapTo, openLevel, startLevel, showIntro, openShopRush, bootShopRush, paintShopQueue, paintShopBoard, hideShopBoard, recordShopShift, openMarketRush, bootMarketRush, paintMarketQueue, paintMarketBoard, hideMarketBoard, recordMarketShift, startTutorial, skipTutorial, finishTutorial, showTutStep, beginLevel, beginGoalFinish, showGoalBanner, celebrateOnMap, progress: () => prog, tutorial: () => tut, crush: () => crush,
+    state: () => st, attempt, comboTip: maybeComboTip, hud, paintGoalStrip, showEnd, showMap, scrollMapTo, openLevel, startLevel, showIntro, openShopRush, bootShopRush, paintShopQueue, paintShopBoard, hideShopBoard, recordShopShift, openMarketRush, bootMarketRush, paintMarketQueue, paintMarketBoard, hideMarketBoard, recordMarketShift, startTutorial, skipTutorial, finishTutorial, showTutStep, beginLevel, beginGoalFinish, showGoalBanner, celebrateOnMap, countryToast599, progress: () => prog, tutorial: () => tut, crush: () => crush,
     seedLives, LIVES_GRANT_ID, applyLivesGrant, setGrantNow: function (ms) { grantNowMs = ms ? +ms : 0; paintHearts(); }, grantNow: () => grantNow(), showLives, openLivesPanel, lives: () => lives(), settleLife, nextLife: () => nextLife(), LIFE_BOOST_LEVELS, lifeBoostActive, lifeBoostRemainMs, startLifeBoost, onProgOpenChanged, showLifeBoostNotice, maybeShowLifeBoostNotice, hideLifeBoostNotice, readBoostClaimed,
     seedRace, seedRaceEvent, roadPlayers, canSeeRoadFriends, isShaneOnlyHere, showRaceOn, showRaceResult, racePrize, syncRace, openIconPicker, setRaceOpen, requestCloseSugar, requestMinimiseSugar, scrollPastGameChrome, saveLive: writeLive, readLive, applyLive, clearLive, pauseLive, resumeLiveSession, isResumeOpen, race: () => race,
     say, chime, callout, unlockAudio, audio, showSaying, hideSaying, showFinaleSugarRush, showMovesWarn, hideMovesWarn, maybeWarn3, showHint, hideHintHand, noteActivity,
@@ -19125,8 +19281,17 @@ placeWorldStops(MAP_STOPS);
         const f = Math.max(0, Math.min(1, frenzy582 / FRENZY_MAX_582));
         el.style.setProperty('--f', f.toFixed(3));
         el.classList.toggle('full', f >= 1);
+        const hot = show && !el.classList.contains('off') && (f >= 0.78 || el.classList.contains('fire'));
+        el.classList.toggle('hot', hot);
+        frenzyAura599 = hot;
+        const tray = doc.querySelector('#game .tray');
+        if (tray) tray.classList.toggle('fz-aura', hot);
         if (bump && !reduce) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
       }
+      root.SugarRush.previewFrenzy599 = function (fill) {
+        frenzy582 = Math.round(Math.max(0, Math.min(1, +fill || 0)) * FRENZY_MAX_582);
+        paintFrenzy582(false);
+      };
       function frenzyGain582(s, i) {
         if (!s) return 0;
         let g = 1 + ((i | 0) > 0 ? 2 : 0);

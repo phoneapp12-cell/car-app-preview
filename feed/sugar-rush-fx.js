@@ -328,16 +328,70 @@
     for (let k = 1; k < segs; k++) { const u = k / segs, j = (rnd() - .5) * 2 * amp * Math.sin(Math.PI * u + .2); pts.push([x0 + dx * u + nx * j, y0 + dy * u + ny * j]); }
     pts.push([x1, y1]); return pts;
   }
+  // 1.9.599 Rainbow / colour-bomb: a short electric-juice arc jumps to each target. One curve, no extra particles.
+  function zapArc(x0, y0, x1, y1, col, delay, cs) {
+    if (reduce || !ensure()) return;
+    const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const bend = (cs || 18) * (0.28 + ((Math.abs((x0 * 3 + y1) | 0) % 5) / 5) * 0.35);
+    const flip = (((x0 + y0) | 0) % 2) ? 1 : -1;
+    const cxp = (x0 + x1) / 2 + nx * bend * flip, cyp = (y0 + y1) / 2 + ny * bend * flip;
+    add({ t0: now() + (delay || 0), dur: 360, draw: function (c, p) {
+      const u = easeOut(clamp(p / 0.7, 0, 1));
+      const fade = p < 0.62 ? 1 : 1 - (p - 0.62) / 0.38;
+      c.beginPath();
+      const steps = 7;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * u;
+        const ix = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * cxp + t * t * x1;
+        const iy = (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * cyp + t * t * y1;
+        if (i === 0) c.moveTo(ix, iy); else c.lineTo(ix, iy);
+      }
+      c.lineCap = 'round';
+      c.globalAlpha = 0.38 * fade;
+      c.strokeStyle = col;
+      c.lineWidth = (cs || 18) * 0.26;
+      c.stroke();
+      c.globalAlpha = 0.92 * fade;
+      c.strokeStyle = '#fff';
+      c.lineWidth = Math.max(1.2, (cs || 18) * 0.055);
+      c.stroke();
+    } });
+  }
+  // 1.9.599 Striped + wrapped (and stripe + stripe): a cross of soft bloom with a bright core. Drawn, not a particle storm.
+  function crossWave(g, r, c, colA, colB, scale) {
+    if (reduce || !ensure() || !g) return;
+    scale = scale || 1;
+    const [x, y] = cell(g, r, c), cs = g.cs;
+    const halfW = g.w || 0, halfH = g.h || g.w || 0;
+    add({ dur: 500, draw: function (c2, p) {
+      const reach = easeOut(clamp(p * 1.35, 0, 1));
+      const fade = p < 0.52 ? 1 : 1 - (p - 0.52) / 0.48;
+      const hw = halfW * reach, hh = halfH * reach;
+      const band = cs * 0.46 * scale, core = cs * 0.05;
+      c2.globalAlpha = 0.72 * fade;
+      c2.fillStyle = colA;
+      c2.fillRect(x - hw, y - band, hw * 2, band * 2);
+      c2.fillStyle = colB;
+      c2.fillRect(x - band, y - hh, band * 2, hh * 2);
+      c2.globalAlpha = 0.95 * fade;
+      c2.fillStyle = '#fffaf0';
+      c2.fillRect(x - hw, y - core, hw * 2, core * 2);
+      c2.fillRect(x - core, y - hh, core * 2, hh * 2);
+      blob(c2, x, y, cs * (0.7 + 0.45 * p) * scale, '#fff6c8', 0.5 * fade);
+    } });
+    burst(x, y, 8, [colA, colB, '#fff'], cs * 2.1, cs * 0.2, 400, { even: true, g: 30, a: 0.85 });
+  }
   function bolts(f, targets) {
-    // 1.9.521 VINE WHIP + SEED SHOWER: vines grow from the bomb to every target, wrap and squeeze it, then each fruit bursts
-    // into a juice splat in its own colour with pips and seeds. Same targets and timing as the old lightning (bursts at 460ms).
+    // 1.9.599 Electric-juice arcs jump from the colour bomb to each fruit, then that fruit bursts into seeds.
     if (reduce || !ensure()) return;
     const g = geo(); if (!g) return;
     const [x0, y0] = cell(g, f.r, f.c);
-    targets.slice(0, 30).forEach(function (q, k) {
+    const list = targets.slice(0, 16);
+    list.forEach(function (q, k) {
       const [x1, y1] = cell(g, q.r, q.c), col = deep(q.color >= 0 ? q.color : k % 6);
-      vineLine(x0, y0, x1, y1, g.cs, { delay: k * 6, dur: 520, grow: .5 });
-      seedShower(x1, y1, col, g.cs, { delay: 460, n: 6, dur: 420, salt: k });
+      zapArc(x0, y0, x1, y1, col, k * 14, g.cs);
+      seedShower(x1, y1, col, g.cs, { delay: 250 + k * 14, n: 5, dur: 400, salt: k });
     });
     seedShower(x0, y0, '#7ed957', g.cs, { delay: 0, n: 6, dur: 420, leaf: true, big: 1.2 });
   }
@@ -397,8 +451,8 @@
     if (env) { N = env.N || N; if (env.COL) COL = env.COL; }
     const g = geo(); if (!g) return;
     const a = at || { r: (N / 2) | 0, c: (N / 2) | 0 }, [x, y] = cell(g, a.r, a.c), col = '#ffd45c';
-    if (k === 'crisscross') { beam(g, 'row', a.r, a.c, '#ff8ad8', 1, 440); beam(g, 'col', a.r, a.c, '#6ed0ff', 1, 440); flash(x, y, g.cs * 1.6, 420, .5); shake(2, 320); }
-    else if (k === 'bigcross') { beam(g, 'row', a.r, a.c, '#ffb347', 3, 520); beam(g, 'col', a.r, a.c, '#ffb347', 3, 520); flash(x, y, g.cs * 2.2, 460, .5); ringWave(x, y, g.cs, g.cs * 4, 520, white, g.cs * .3, .6); shake(3, 420); }
+    if (k === 'crisscross') { crossWave(g, a.r, a.c, '#ff8ad8', '#6ed0ff', 1); flash(x, y, g.cs * 1.6, 420, .5); shake(2, 320); }
+    else if (k === 'bigcross') { crossWave(g, a.r, a.c, '#ffb347', '#fff1a8', 1.35); flash(x, y, g.cs * 2.2, 460, .5); ringWave(x, y, g.cs, g.cs * 4, 520, white, g.cs * .3, .6); shake(3, 420); }
     else if (k === 'bigblast') { wrapped(g, { r: a.r, c: a.c, big: true }, '#ff9a4a'); flash(x, y, g.cs * 2.6, 520, .5); shake(3, 420); }
     else if (k === 'sugarstorm') {
       bigFlash(.36, 520);
@@ -703,6 +757,6 @@
       if (big && t - shake580At > 450) { shake580At = t; shake(combo || many >= 16 ? 2 : 1, 260); }
     } catch (e) { }
   }
-  root.SugarRushFX = { squashStep580: squashStep580, on: true, version: '1.9.598', step: step, combo: combo, bolts: bolts, hammer: hammer, seedsAt: seedsAt, seedShower: seedShower, vineLine: vineLine, goal: goal, grant: grant, star: star, score: score, shake: shake, popScale: popScale, popAlpha: popAlpha, ambient: ambient,
+  root.SugarRushFX = { squashStep580: squashStep580, on: true, version: '1.9.599', step: step, combo: combo, bolts: bolts, hammer: hammer, seedsAt: seedsAt, seedShower: seedShower, vineLine: vineLine, zapArc: zapArc, crossWave: crossWave, goal: goal, grant: grant, star: star, score: score, shake: shake, popScale: popScale, popAlpha: popAlpha, ambient: ambient,
     _count: function () { return { e: E.length, p: P.length }; } };
 })(window);

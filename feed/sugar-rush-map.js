@@ -1094,7 +1094,8 @@
       '<path d="' + all + '" fill="none" stroke="#c9547f" stroke-opacity=".18" stroke-width="' + (w * 1.5).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 ' + (2.5 / unit).toFixed(2) + ')"/>' +
       '<path d="' + all + '" fill="none" stroke="#fff" stroke-width="' + (w * 1.3).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
       '<path d="' + all + '" fill="none" stroke="#f9bcd2" stroke-width="' + (w * 0.72).toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-      (done ? '<path d="' + done + '" fill="none" stroke="#f483ac" stroke-width="' + w.toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"/>' : '') +
+      (done ? '<path d="' + done + '" fill="none" stroke="#f483ac" stroke-width="' + w.toFixed(2) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path class="sr599-spark" d="' + done + '" fill="none" stroke="#fff6c2" stroke-width="' + Math.max(1.4 / unit, w * 0.18).toFixed(2) + '" stroke-linecap="round" stroke-dasharray="' + (2.4 / unit).toFixed(2) + ' ' + (9 / unit).toFixed(2) + '"/>' : '') +
       '<path d="' + all + '" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="' + (1.6 / unit).toFixed(2) + '" stroke-dasharray="' + (7 / unit).toFixed(1) + ' ' + (8 / unit).toFixed(1) + '" stroke-linecap="round"/>'
     ) : '';
   }
@@ -1289,7 +1290,16 @@
       '.sr-pc-play:active{background-image:url("img/sugar-rush/ui2-k-pill-pressed-c977b280.webp")}',
       '.sr-pc-lock{margin:12px 4px 0;background:rgba(255,255,255,.55);border:0}'
     ,
-      '@media (prefers-reduced-motion:reduce){.ct-bob,.ct-puffs,.ct-wv{animation:none}}'
+      '@media (prefers-reduced-motion:reduce){.ct-bob,.ct-puffs,.ct-wv{animation:none}}',
+      /* 1.9.599 Current stop floats a little. Completed route keeps a few still highlights, and they travel only when motion is allowed. */
+      '@keyframes sr599float{0%,100%{translate:0 0}50%{translate:0 calc(-4px * var(--sr-k, 1))}}',
+      '@keyframes sr599spark{to{stroke-dashoffset:-72}}',
+      '@media (prefers-reduced-motion:no-preference){',
+      '.stops .lv.here:not([disabled]):not(.locked) .pin{animation:herepulse 1.8s ease-in-out infinite,sr599float 2.4s ease-in-out infinite}',
+      '.stops .lv.here .sr-star{animation:srStarGlow 2.2s ease-in-out infinite,sr599float 2.6s ease-in-out infinite}',
+      '.mapstage.sr-world-view .stops .lv.here .sr-medal{animation:sr599float 2.6s ease-in-out infinite}',
+      '#sr-v2-route .sr599-spark{animation:sr599spark 1.7s linear infinite}',
+      '}'
     ].join('');
     document.head.appendChild(css);
   }
@@ -2927,7 +2937,16 @@
       html += prop(pp.x, pp.y + 18, 112 + pr() * 34, sd);
       if (k4 < i1) html += prop(W / 2 - sd * (W * .36), (pp.y + P[k4 + 1].y) / 2 + 40, 122 + pr() * 40, 0);
     }
-    if (!sgReduce()) for (var k5 = 0; k5 < 7; k5++) { var sq = SG.samples[(pr() * SG.samples.length) | 0]; if (sq && sq.y > y0 + 20 && sq.y < y0 + h - 20) html += '<i class="sg-spk" style="left:' + f1(sq.x + (pr() - .5) * 40) + 'px;top:' + f1(sq.y - y0 + (pr() - .5) * 20) + 'px;animation-delay:-' + f1(pr() * 3) + 's"></i>'; }
+    // 1.9.599 A small sparkle on each finished stretch of road, up to the current level.
+    var still599 = sgReduce(), sparked599 = 0;
+    for (var k6 = Math.max(0, i0); k6 < Math.min(P.length - 1, i1 + 1) && sparked599 < 8; k6++) {
+      var A6 = P[k6], B6 = P[k6 + 1];
+      if (!A6 || !B6 || !A6.d || !B6.d || !A6.d.done || !(B6.d.done || B6.d.here)) continue;
+      var mx6 = (A6.x + B6.x) / 2, my6 = (A6.y + B6.y) / 2;
+      if (my6 < y0 + 8 || my6 > y0 + h - 8) continue;
+      html += '<i class="sg-spk sg-spk-done" style="left:' + f1(mx6) + 'px;top:' + f1(my6 - y0) + 'px;animation-delay:-' + f1((sparked599 * 0.4) % 3) + 's' + (still599 ? ';animation:none;opacity:.9' : '') + '"></i>';
+      sparked599++;
+    }
     for (var k3 = i0; k3 <= i1; k3++) html += sgBubble(P[k3], y0);
     SG.side.forEach(function (q) { if (q.s === s.i) html += sgSideBubble(q, y0); });
     var c = s.country, firstN = s.first, lastN = s.last;
@@ -2975,6 +2994,7 @@
       '.sg-prop{position:absolute;z-index:1;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 6px 3px rgba(23, 39, 78,.22))}',
       '.sg-lv,.sg-banner{transform-origin:50% 50%}','.sg-lv{scale:' + SG_BB + '}','.sg-pw{position:absolute;inset:0;overflow:hidden;pointer-events:none}','.sg-paint{position:absolute;pointer-events:none;user-select:none;max-width:none}','.sg-pbg{position:absolute;inset:0;background:#f6e7d8}',
       '.sg-spk{position:absolute;z-index:1;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:sgSpk 3s ease-in-out infinite}',
+      '.sg-spk-done{width:12px;height:12px;margin:-6px 0 0 -6px;background:#fff4b0;filter:drop-shadow(0 0 3px #ffd45c);z-index:2}',
       '@keyframes sgSpk{0%,100%{opacity:0;transform:scale(.3)}45%{opacity:1;transform:scale(1.1) rotate(45deg)}60%{opacity:.8;transform:scale(.8) rotate(60deg)}}',
       '#map.sr-saga-on #mapview,#map.sr-saga-on #sr-country-card,#map.sr-saga-on #sr-level-chip,#map.sr-saga-on #sr-nav,#map.sr-saga-on #sr-world-btn,#map.sr-saga-on #sr-findme-btn,#map.sr-saga-on #sr-focus,#map.sr-saga-on .sr-v2-clouds,#map.sr-saga-on .sr-hint{visibility:hidden!important;pointer-events:none!important}',
       '#map.sr-saga-on #srtvReplay.fl{display:none}',
@@ -3095,6 +3115,7 @@
       ' .sg-bob{animation:sgBob 2.4s ease-in-out infinite alternate}',
       ' .sg-glow{animation:sgGlow 3s ease-in-out infinite alternate}',
       ' .sg-flow{animation:sgFlow 6s linear infinite}',
+      ' #sr-saga .sg-lv.here{animation:sr599floatNode 2.6s ease-in-out infinite}',
       ' .sg-lv.here .sg-ring{animation:sgRing 1.8s ease-out infinite}',
       ' .sg-lv.here .sg-ball{animation:sgPulse 1.8s ease-in-out infinite}',
       ' .sg-me{animation:sgMe 1.6s ease-in-out infinite alternate}',
@@ -3113,6 +3134,7 @@
       '@keyframes sgSheen{0%{filter:brightness(1.35)}100%{filter:brightness(1)}}',
       '@keyframes sgFall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0) scale(var(--s,1))}12%{opacity:.85}88%{opacity:.85}100%{opacity:0;transform:translate3d(var(--sw,20px),var(--fall,860px),0) rotate(260deg) scale(var(--s,1))}}',
       '@keyframes sgSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}',
+      '@keyframes sr599floatNode{0%,100%{translate:0 0}50%{translate:0 -6px}}',
       '@keyframes sgBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}',
       '@keyframes sgGlow{from{opacity:.25}to{opacity:.7}}',
       '@keyframes sgFlow{to{stroke-dashoffset:-144}}',
