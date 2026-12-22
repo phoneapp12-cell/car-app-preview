@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.33';
+const APP_VERSION = '2.29.35';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-18'
+// VIDEO_LIST_UPDATED = '2026-12-23'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15613,10 +15613,10 @@ const VIDEO_CATS = [
 ];
 const VIDEOS = [
   { id: 'FKPw0JcmFrE', title: 'Smartphone Awards 2026!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=FKPw0JcmFrE', reason: 'Marques Brownlee picks the best and worst smartphones of 2026.' },
-  { id: 'kQf7sUyjQ_o', title: 'OpenAI just crashed Anthropic\'s trillion-dollar party...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=kQf7sUyjQ_o', reason: 'Fireship on OpenAI’s new GPT-6.3 Astra and whether it can beat Claude.' },
+  { id: '04MpTEsSTHE', title: 'Did Anthropic just kill Rust?', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=04MpTEsSTHE', reason: 'Fireship on Anthropic open-sourcing Rattle, a Rust-like programming language built for AI agents.' },
   { id: 'gDui2Yjezmo', title: 'Jensen\'s worst month just got even worse...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=gDui2Yjezmo', reason: 'Fireship on DeepSeek’s new V4.1 Flash model, which it says was trained on Huawei’s Ascend chips alongside Nvidia GPUs.' },
-  { id: 'E-LHnS-93Do', title: '10Gbps!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=E-LHnS-93Do', reason: 'Marques Brownlee on 10Gbps internet at MKBHQ.' },
-  { id: '4fCBEDsaYyM', title: 'Unboxing of the Insta360 Luna Ultra Creator Bundle!!', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=4fCBEDsaYyM', reason: 'PB Tech unboxes the Insta360 Luna Ultra action camera creator bundle.' },
+  { id: '565uU9YEP18', title: 'I\'m Sorry for Starting This', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=565uU9YEP18', reason: 'Marques Brownlee’s latest video, I’m Sorry for Starting This.' },
+  { id: '682aDnVGUsM', title: 'Clip it on. Catch the moment with the Insta360 GO Ultra', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=682aDnVGUsM', reason: 'PB Tech shows the Insta360 GO Ultra clip-on action camera.' },
   { id: 'cgYHbM8zr90', title: 'I’m IN LOVE with my DJI vacuum 😭', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=cgYHbM8zr90', reason: 'TechSauce reviews the DJI vacuum he has fallen for.' },
   { id: 'HZ9xL8Qz8lU', title: 'DJI OSMO POCKET 4P MAKES MY JOB TOO EASY 🤣', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=HZ9xL8Qz8lU', reason: 'TechSauce tries out DJI’s new Osmo Pocket 4P pocket camera.' },
   { id: 'KCFlmo8_oWg', title: 'Fiio Snowsky', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=KCFlmo8_oWg', reason: 'PB Tech shows the Fiio Snowsky.' },
@@ -15900,6 +15900,10 @@ function videoReason(v) {
 // Publish dates read from each video's YouTube watch page (publishDate). oEmbed does not include a date.
 // Stored here so the phone shows a real date and does not look it up again on every tap.
 const VIDEO_DATES = {
+  // 23 Dec 2026 additions.
+  '04MpTEsSTHE': '2026-12-21',
+  '565uU9YEP18': '2026-12-18',
+  '682aDnVGUsM': '2026-12-16',
   // 5 Nov 2026 additions.
   'g6Die8gVFn0': '2026-11-03',
   'k2ruCf_z75I': '2026-11-03',
