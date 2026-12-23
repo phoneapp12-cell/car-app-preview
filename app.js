@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.35';
+const APP_VERSION = '2.29.36';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-23'
+// VIDEO_LIST_UPDATED = '2026-12-24'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15614,11 +15614,11 @@ const VIDEO_CATS = [
 const VIDEOS = [
   { id: 'FKPw0JcmFrE', title: 'Smartphone Awards 2026!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=FKPw0JcmFrE', reason: 'Marques Brownlee picks the best and worst smartphones of 2026.' },
   { id: '04MpTEsSTHE', title: 'Did Anthropic just kill Rust?', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=04MpTEsSTHE', reason: 'Fireship on Anthropic open-sourcing Rattle, a Rust-like programming language built for AI agents.' },
-  { id: 'gDui2Yjezmo', title: 'Jensen\'s worst month just got even worse...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=gDui2Yjezmo', reason: 'Fireship on DeepSeek’s new V4.1 Flash model, which it says was trained on Huawei’s Ascend chips alongside Nvidia GPUs.' },
+  { id: 'aPqG5OIbiJo', title: 'Anthropic\'s best model now comes with a very long naughty list...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=aPqG5OIbiJo', reason: 'Fireship on Anthropic’s new Opus and Sonnet 5.6 models, what they can do and the growing list of things they refuse to do.' },
   { id: '565uU9YEP18', title: 'I\'m Sorry for Starting This', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=565uU9YEP18', reason: 'Marques Brownlee’s latest video, I’m Sorry for Starting This.' },
   { id: '682aDnVGUsM', title: 'Clip it on. Catch the moment with the Insta360 GO Ultra', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=682aDnVGUsM', reason: 'PB Tech shows the Insta360 GO Ultra clip-on action camera.' },
   { id: 'cgYHbM8zr90', title: 'I’m IN LOVE with my DJI vacuum 😭', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=cgYHbM8zr90', reason: 'TechSauce reviews the DJI vacuum he has fallen for.' },
-  { id: 'HZ9xL8Qz8lU', title: 'DJI OSMO POCKET 4P MAKES MY JOB TOO EASY 🤣', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=HZ9xL8Qz8lU', reason: 'TechSauce tries out DJI’s new Osmo Pocket 4P pocket camera.' },
+  { id: 'C9rnILTVl8w', title: 'Stop turning your music up. Cancel the noise instead 🎧 Edifier WH950NB Pro', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=C9rnILTVl8w', reason: 'PB Tech shows the Edifier WH950NB Pro headphones.' },
   { id: 'KCFlmo8_oWg', title: 'Fiio Snowsky', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=KCFlmo8_oWg', reason: 'PB Tech shows the Fiio Snowsky.' },
   { id: '2NhHgh5eTEo', title: 'Prep Your Garden Before You Go Away This Summer | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=2NhHgh5eTEo', reason: 'Gardening Australia on getting your garden ready before you go away this summer.' },
   { id: 'CkAg3RLv1-E', title: 'Top Tips for Citrus Success! | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=CkAg3RLv1-E', reason: 'Gardening Australia’s top tips for healthier citrus trees.' },
@@ -15900,6 +15900,9 @@ function videoReason(v) {
 // Publish dates read from each video's YouTube watch page (publishDate). oEmbed does not include a date.
 // Stored here so the phone shows a real date and does not look it up again on every tap.
 const VIDEO_DATES = {
+  // 24 Dec 2026 additions.
+  'aPqG5OIbiJo': '2026-12-22',
+  'C9rnILTVl8w': '2026-12-22',
   // 23 Dec 2026 additions.
   '04MpTEsSTHE': '2026-12-21',
   '565uU9YEP18': '2026-12-18',
