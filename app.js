@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.36';
+const APP_VERSION = '2.29.37';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-24'
+// VIDEO_LIST_UPDATED = '2026-12-25'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15612,7 +15612,7 @@ const VIDEO_CATS = [
   { id: 'wood', name: 'Woodworking', sub: 'Beginner projects with basic tools', extra: true }
 ];
 const VIDEOS = [
-  { id: 'FKPw0JcmFrE', title: 'Smartphone Awards 2026!', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=FKPw0JcmFrE', reason: 'Marques Brownlee picks the best and worst smartphones of 2026.' },
+  { id: 'UuPoIBXOttw', title: 'OnePlus 16 Review But I Respect Your Time', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=UuPoIBXOttw', reason: 'Marques Brownlee reviews the OnePlus 16, which he imported to see for himself.' },
   { id: '04MpTEsSTHE', title: 'Did Anthropic just kill Rust?', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=04MpTEsSTHE', reason: 'Fireship on Anthropic open-sourcing Rattle, a Rust-like programming language built for AI agents.' },
   { id: 'aPqG5OIbiJo', title: 'Anthropic\'s best model now comes with a very long naughty list...', channel: 'Fireship', category: 'tech', url: 'https://www.youtube.com/watch?v=aPqG5OIbiJo', reason: 'Fireship on Anthropic’s new Opus and Sonnet 5.6 models, what they can do and the growing list of things they refuse to do.' },
   { id: '565uU9YEP18', title: 'I\'m Sorry for Starting This', channel: 'Marques Brownlee', category: 'tech', url: 'https://www.youtube.com/watch?v=565uU9YEP18', reason: 'Marques Brownlee’s latest video, I’m Sorry for Starting This.' },
@@ -15900,6 +15900,8 @@ function videoReason(v) {
 // Publish dates read from each video's YouTube watch page (publishDate). oEmbed does not include a date.
 // Stored here so the phone shows a real date and does not look it up again on every tap.
 const VIDEO_DATES = {
+  // 25 Dec 2026 additions.
+  'UuPoIBXOttw': '2026-12-23',
   // 24 Dec 2026 additions.
   'aPqG5OIbiJo': '2026-12-22',
   'C9rnILTVl8w': '2026-12-22',
