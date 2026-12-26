@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.37';
+const APP_VERSION = '2.29.38';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -12175,7 +12175,7 @@ function More() {
     blogging: () => { const posts = blogPosts(); const first = posts && posts[0]; return first ? `${esc(first.blog)}: ${esc(first.title)}` : 'Posts from other blogs'; },
     podcasts: () => { const episodes = podEpisodes(); const first = episodes && episodes[0]; return first ? `${esc(first.show)}: ${esc(first.title)}` : 'Episodes from other podcasts'; },
     videos: () => { const n = enabledVideoCats().length; return n ? plural(n, 'category', 'categories') + ' on' : 'All categories are off'; },
-    top40: () => 'Official Top 40 · chart as of 18 Dec 2026',
+    top40: () => 'Official Top 40 · chart as of 25 Dec 2026',
     radio: () => 'Stations you can hear in Whangārei',
     diary: () => { const lines = diaryFlat(diaryToday()); return lines.length ? esc(lines[0].text) : 'A quiet page today'; },
     countdown: () => { const list = countdownRows(); if (!list.length) return 'Nothing counting down right now.'; const x = list[0]; return esc(x.name) + ' · ' + cdWords(cdDays(x.date)); },
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-25'
+// VIDEO_LIST_UPDATED = '2026-12-27'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -16520,50 +16520,50 @@ function videoWall(list) {
 function vwFeature(id, title) { vFeatId = id; stopInlineVideo(); render(); try { const w = document.getElementById('videowall'); if (w) w.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } setTimeout(() => playInlineVideo(id, title), 60); }
 
 /* ================= TOP 40 ================= */
-// New Zealand Official Top 40 singles, chart week 18 to 24 December 2026.
+// New Zealand Official Top 40 singles, chart week 25 to 31 December 2026.
 // Listed as of this date. Only songs with an official video that resolved on YouTube.
-const TOP40_UPDATED = '2026-12-19';
+const TOP40_UPDATED = '2026-12-27';
 const TOP40 = [
-  { rank: 1, id: '8g25GeJgxgs', title: 'Babydoll', artist: 'Jamie Miller', url: 'https://www.youtube.com/watch?v=8g25GeJgxgs' },
-  { rank: 2, id: 'E8gmARGvPlI', title: 'Last Christmas', artist: 'Wham!', url: 'https://www.youtube.com/watch?v=E8gmARGvPlI' },
-  { rank: 3, id: 'yXQViqx6GMY', title: 'All I Want For Christmas Is You', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=yXQViqx6GMY' },
-  { rank: 4, id: 'oIv_Y2RPQ_A', title: 'Man I Need', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=oIv_Y2RPQ_A' },
-  { rank: 5, id: '3triLkS0nq4', title: 'Rein Me In', artist: 'Sam Fender feat. Olivia Dean', url: 'https://www.youtube.com/watch?v=3triLkS0nq4' },
-  { rank: 6, id: 'nUsrYVxrDwI', title: "Choosin' Texas", artist: 'Ella Langley', url: 'https://www.youtube.com/watch?v=nUsrYVxrDwI' },
-  { rank: 7, id: 'DLV8FpyxZPQ', title: 'Stop The Wedding!', artist: 'Ashe', url: 'https://www.youtube.com/watch?v=DLV8FpyxZPQ' },
-  { rank: 8, id: 'TFsZy9t-qDc', title: "Rockin' Around The Christmas Tree", artist: 'Brenda Lee', url: 'https://www.youtube.com/watch?v=TFsZy9t-qDc' },
-  { rank: 9, id: 'Qe1Bj7qIang', title: 'Jingle Bell Rock', artist: 'Bobby Helms', url: 'https://www.youtube.com/watch?v=Qe1Bj7qIang' },
-  { rank: 10, id: 'nlR0MkrRklg', title: 'Santa Tell Me', artist: 'Ariana Grande', url: 'https://www.youtube.com/watch?v=nlR0MkrRklg' },
-  { rank: 11, id: 'gset79KMmt0', title: 'Snowman', artist: 'Sia', url: 'https://www.youtube.com/watch?v=gset79KMmt0' },
-  { rank: 12, id: 'EM2Fnp_qnE8', title: 'Underneath The Tree', artist: 'Kelly Clarkson', url: 'https://www.youtube.com/watch?v=EM2Fnp_qnE8' },
-  { rank: 13, id: 'DPEodkHzH-s', title: 'Housewife', artist: 'Tate McRae', url: 'https://www.youtube.com/watch?v=DPEodkHzH-s' },
-  { rank: 14, id: '5dPwBWvmcbQ', title: 'Flower In A Hurricane', artist: 'Justice feat. Tame Impala, SZA And King Gizzard And The Lizard Wizard', url: 'https://www.youtube.com/watch?v=5dPwBWvmcbQ' },
-  { rank: 15, id: '3sur4BmjQt8', title: 'So Easy (To Fall In Love)', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=3sur4BmjQt8' },
-  { rank: 16, id: 'ofywN3NgGqY', title: "My Body Isn't Ready", artist: 'sombr', url: 'https://www.youtube.com/watch?v=ofywN3NgGqY' },
-  { rank: 17, id: 'N8NcQzMQN_U', title: 'Feliz Navidad', artist: 'José Feliciano', url: 'https://www.youtube.com/watch?v=N8NcQzMQN_U' },
-  { rank: 18, id: '0bhsXykXxfg', title: "It's Beginning To Look A Lot Like Christmas", artist: 'Michael Bublé', url: 'https://www.youtube.com/watch?v=0bhsXykXxfg' },
-  { rank: 19, id: '3sB4Iv_tM7U', title: 'Nicole Kidman', artist: 'ADÉLA', url: 'https://www.youtube.com/watch?v=3sB4Iv_tM7U' },
-  { rank: 20, id: 'LUjn3RpkcKY', title: 'Mistletoe', artist: 'Justin Bieber', url: 'https://www.youtube.com/watch?v=LUjn3RpkcKY' },
-  { rank: 21, id: 'DkXIJe8CaIc', title: 'Sleigh Ride', artist: 'The Ronettes', url: 'https://www.youtube.com/watch?v=DkXIJe8CaIc' },
-  { rank: 22, id: 'lrS1LC2cu-U', title: 'A Couple Minutes', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=lrS1LC2cu-U' },
-  { rank: 23, id: 'Dkq3LD-4pmM', title: 'Holly Jolly Christmas', artist: 'Michael Bublé', url: 'https://www.youtube.com/watch?v=Dkq3LD-4pmM' },
-  { rank: 24, id: 'Rnil5LyK_B0', title: 'Let It Snow, Let It Snow, Let It Snow', artist: 'Dean Martin', url: 'https://www.youtube.com/watch?v=Rnil5LyK_B0' },
-  { rank: 25, id: 'cbZTfrhcamA', title: "It's The Most Wonderful Time Of The Year", artist: 'Andy Williams', url: 'https://www.youtube.com/watch?v=cbZTfrhcamA' },
-  { rank: 26, id: 'B452TVVco2Q', title: 'Great Expectation', artist: 'Sienna Spiro', url: 'https://www.youtube.com/watch?v=B452TVVco2Q' },
-  { rank: 27, id: 'Xh0GyxWgKPs', title: 'Boston', artist: 'STELLA LEFTY', url: 'https://www.youtube.com/watch?v=Xh0GyxWgKPs' },
-  { rank: 28, id: 'eQpy3yEQDq0', title: 'Music All Over Her Body', artist: 'Finn Askew', url: 'https://www.youtube.com/watch?v=eQpy3yEQDq0' },
-  { rank: 29, id: '0ijm2Xui5N8', title: "Ain't In LA", artist: 'ADÉLA', url: 'https://www.youtube.com/watch?v=0ijm2Xui5N8' },
-  { rank: 30, id: 'g_kj60DIq2M', title: 'Happy Xmas (War Is Over)', artist: 'John And Yoko And The Plastic Ono Band feat. The Harlem Community Choir', url: 'https://www.youtube.com/watch?v=g_kj60DIq2M' },
-  { rank: 31, id: 'j9jbdgZidu8', title: 'Fairytale Of New York', artist: 'The Pogues feat. Kirsty MacColl', url: 'https://www.youtube.com/watch?v=j9jbdgZidu8' },
-  { rank: 32, id: 'IbRtGMm96F8', title: 'Step Into Christmas', artist: 'Elton John', url: 'https://www.youtube.com/watch?v=IbRtGMm96F8' },
-  { rank: 33, id: 'B402rKl4bUg', title: 'The Cure', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=B402rKl4bUg' },
-  { rank: 34, id: 'PPcpd-YBlGw', title: 'Santa, Can\'t You Hear Me?', artist: 'Kelly Clarkson And Ariana Grande', url: 'https://www.youtube.com/watch?v=PPcpd-YBlGw' },
-  { rank: 35, id: 'bmj7KlIut1w', title: 'Do They Know It\'s Christmas?', artist: 'Band Aid', url: 'https://www.youtube.com/watch?v=bmj7KlIut1w' },
-  { rank: 36, id: '94Ye-3C1FC8', title: 'Wonderful Christmastime', artist: 'Paul McCartney', url: 'https://www.youtube.com/watch?v=94Ye-3C1FC8' },
-  { rank: 37, id: 'wKhRnZZ0cJI', title: 'The Christmas Song', artist: 'Nat King Cole', url: 'https://www.youtube.com/watch?v=wKhRnZZ0cJI' },
-  { rank: 38, id: 'Rt9tW3cMLhI', title: 'stupid song', artist: 'Olivia Rodrigo', url: 'https://www.youtube.com/watch?v=Rt9tW3cMLhI' },
-  { rank: 39, id: 'xnP7qKxwzjg', title: 'Dracula', artist: 'Tame Impala', url: 'https://www.youtube.com/watch?v=xnP7qKxwzjg' },
-  { rank: 40, id: 'mQezde_qeXw', title: 'Homewrecker', artist: 'sombr', url: 'https://www.youtube.com/watch?v=mQezde_qeXw' }
+  { rank: 1, id: 'E8gmARGvPlI', title: 'Last Christmas', artist: 'Wham!', url: 'https://www.youtube.com/watch?v=E8gmARGvPlI' },
+  { rank: 2, id: 'yXQViqx6GMY', title: 'All I Want For Christmas Is You', artist: 'Mariah Carey', url: 'https://www.youtube.com/watch?v=yXQViqx6GMY' },
+  { rank: 3, id: 'TFsZy9t-qDc', title: "Rockin' Around The Christmas Tree", artist: 'Brenda Lee', url: 'https://www.youtube.com/watch?v=TFsZy9t-qDc' },
+  { rank: 4, id: 'Qe1Bj7qIang', title: 'Jingle Bell Rock', artist: 'Bobby Helms', url: 'https://www.youtube.com/watch?v=Qe1Bj7qIang' },
+  { rank: 5, id: 'nlR0MkrRklg', title: 'Santa Tell Me', artist: 'Ariana Grande', url: 'https://www.youtube.com/watch?v=nlR0MkrRklg' },
+  { rank: 6, id: 'gset79KMmt0', title: 'Snowman', artist: 'Sia', url: 'https://www.youtube.com/watch?v=gset79KMmt0' },
+  { rank: 7, id: 'EM2Fnp_qnE8', title: 'Underneath The Tree', artist: 'Kelly Clarkson', url: 'https://www.youtube.com/watch?v=EM2Fnp_qnE8' },
+  { rank: 8, id: 'cbZTfrhcamA', title: "It's The Most Wonderful Time Of The Year", artist: 'Andy Williams', url: 'https://www.youtube.com/watch?v=cbZTfrhcamA' },
+  { rank: 9, id: 'N8NcQzMQN_U', title: 'Feliz Navidad', artist: 'José Feliciano', url: 'https://www.youtube.com/watch?v=N8NcQzMQN_U' },
+  { rank: 10, id: 'Dkq3LD-4pmM', title: 'Holly Jolly Christmas', artist: 'Michael Bublé', url: 'https://www.youtube.com/watch?v=Dkq3LD-4pmM' },
+  { rank: 11, id: '0bhsXykXxfg', title: "It's Beginning To Look A Lot Like Christmas", artist: 'Michael Bublé', url: 'https://www.youtube.com/watch?v=0bhsXykXxfg' },
+  { rank: 12, id: 'DkXIJe8CaIc', title: 'Sleigh Ride', artist: 'The Ronettes', url: 'https://www.youtube.com/watch?v=DkXIJe8CaIc' },
+  { rank: 13, id: 'Rnil5LyK_B0', title: 'Let It Snow, Let It Snow, Let It Snow', artist: 'Dean Martin', url: 'https://www.youtube.com/watch?v=Rnil5LyK_B0' },
+  { rank: 14, id: 'LUjn3RpkcKY', title: 'Mistletoe', artist: 'Justin Bieber', url: 'https://www.youtube.com/watch?v=LUjn3RpkcKY' },
+  { rank: 15, id: 'g_kj60DIq2M', title: 'Happy Xmas (War Is Over)', artist: 'John And Yoko And The Plastic Ono Band feat. The Harlem Community Choir', url: 'https://www.youtube.com/watch?v=g_kj60DIq2M' },
+  { rank: 16, id: 'j9jbdgZidu8', title: 'Fairytale Of New York', artist: 'The Pogues feat. Kirsty MacColl', url: 'https://www.youtube.com/watch?v=j9jbdgZidu8' },
+  { rank: 17, id: '8g25GeJgxgs', title: 'Babydoll', artist: 'Jamie Miller', url: 'https://www.youtube.com/watch?v=8g25GeJgxgs' },
+  { rank: 18, id: 'oIv_Y2RPQ_A', title: 'Man I Need', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=oIv_Y2RPQ_A' },
+  { rank: 19, id: 'vf4ZXBzbAio', title: 'Christmas (Baby Please Come Home)', artist: 'Darlene Love', url: 'https://www.youtube.com/watch?v=vf4ZXBzbAio' },
+  { rank: 20, id: 'wKhRnZZ0cJI', title: 'The Christmas Song', artist: 'Nat King Cole', url: 'https://www.youtube.com/watch?v=wKhRnZZ0cJI' },
+  { rank: 21, id: 'nUsrYVxrDwI', title: "Choosin' Texas", artist: 'Ella Langley', url: 'https://www.youtube.com/watch?v=nUsrYVxrDwI' },
+  { rank: 22, id: '94Ye-3C1FC8', title: 'Wonderful Christmastime', artist: 'Paul McCartney', url: 'https://www.youtube.com/watch?v=94Ye-3C1FC8' },
+  { rank: 23, id: 'bmj7KlIut1w', title: "Do They Know It's Christmas?", artist: 'Band Aid', url: 'https://www.youtube.com/watch?v=bmj7KlIut1w' },
+  { rank: 24, id: '3triLkS0nq4', title: 'Rein Me In', artist: 'Sam Fender feat. Olivia Dean', url: 'https://www.youtube.com/watch?v=3triLkS0nq4' },
+  { rank: 25, id: 'PPcpd-YBlGw', title: "Santa, Can't You Hear Me?", artist: 'Kelly Clarkson And Ariana Grande', url: 'https://www.youtube.com/watch?v=PPcpd-YBlGw' },
+  { rank: 26, id: 'IbRtGMm96F8', title: 'Step Into Christmas', artist: 'Elton John', url: 'https://www.youtube.com/watch?v=IbRtGMm96F8' },
+  { rank: 27, id: '7Rv3wfwIVBc', title: 'Please Come Home For Christmas', artist: 'The Eagles', url: 'https://www.youtube.com/watch?v=7Rv3wfwIVBc' },
+  { rank: 28, id: 'ZeyHl1tQeaQ', title: 'Merry Christmas Everyone', artist: "Shakin' Stevens", url: 'https://www.youtube.com/watch?v=ZeyHl1tQeaQ' },
+  { rank: 29, id: 'DLV8FpyxZPQ', title: 'Stop The Wedding!', artist: 'Ashe', url: 'https://www.youtube.com/watch?v=DLV8FpyxZPQ' },
+  { rank: 30, id: 'Q_yuO8UNGmY', title: 'Merry Christmas', artist: 'Ed Sheeran And Elton John', url: 'https://www.youtube.com/watch?v=Q_yuO8UNGmY' },
+  { rank: 31, id: 'YiadNVhaGwk', title: 'Run Rudolph Run', artist: 'Chuck Berry', url: 'https://www.youtube.com/watch?v=YiadNVhaGwk' },
+  { rank: 32, id: 'kORRidv-p0Y', title: 'Deck The Halls', artist: 'Nat King Cole', url: 'https://www.youtube.com/watch?v=kORRidv-p0Y' },
+  { rank: 33, id: 'SnunPV-XTbA', title: "It's Beginning To Look A Lot Like Christmas", artist: 'Perry Como', url: 'https://www.youtube.com/watch?v=SnunPV-XTbA' },
+  { rank: 34, id: '3ZT9_H4-hbM', title: 'You Make It Feel Like Christmas', artist: 'Gwen Stefani feat. Blake Shelton', url: 'https://www.youtube.com/watch?v=3ZT9_H4-hbM' },
+  { rank: 35, id: 'uSjq7x67kzM', title: 'Driving Home For Christmas', artist: 'Chris Rea', url: 'https://www.youtube.com/watch?v=uSjq7x67kzM' },
+  { rank: 36, id: 'RGqVS6ONO4Y', title: 'Carol Of The Bells', artist: 'John Williams', url: 'https://www.youtube.com/watch?v=RGqVS6ONO4Y' },
+  { rank: 37, id: 'LRP8d7hhpoQ', title: 'Hallelujah', artist: 'Pentatonix', url: 'https://www.youtube.com/watch?v=LRP8d7hhpoQ' },
+  { rank: 38, id: '76WFkKp8Tjs', title: 'Santa Claus Is Coming To Town', artist: 'Bruce Springsteen', url: 'https://www.youtube.com/watch?v=76WFkKp8Tjs' },
+  { rank: 39, id: 'sE3uRRFVsmc', title: 'Let It Snow, Let It Snow, Let It Snow', artist: 'Frank Sinatra', url: 'https://www.youtube.com/watch?v=sE3uRRFVsmc' },
+  { rank: 40, id: '3sur4BmjQt8', title: 'So Easy (To Fall In Love)', artist: 'Olivia Dean', url: 'https://www.youtube.com/watch?v=3sur4BmjQt8' }
 ];
 function top40Row(v) {
   const reason = (v.reason || '').trim() || ('Official video for ' + v.title + ' by ' + v.artist + '.');
