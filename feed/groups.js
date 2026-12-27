@@ -358,7 +358,7 @@
       '<div class="solved g' + g.i + '"><b>' + esc(g.q) + '</b><span>' + g.a.map(esc).join(' · ') + '</span></div>'
     ).join('');
     $('solved').innerHTML = solvedHtml;
-    $('solved').hidden = !solvedHtml;
+    $('solved').hidden = state.status !== 'play' || !solvedHtml;
 
     const tiles = state.board.map(label => {
       const on = state.selected.indexOf(label) >= 0;
@@ -372,9 +372,13 @@
     $('shufbtn').disabled = !playing;
     $('clearbtn').disabled = !playing || !state.selected.length;
     $('playacts').hidden = !playing;
+    $('help').hidden = !playing;
 
     const over = state.status !== 'play';
     $('over').hidden = !over;
+    if (over) {
+      try { $('over').scrollIntoView({ block: 'nearest' }); } catch (e) { }
+    }
     if (over) {
       $('overtitle').textContent = state.status === 'won' ? 'You found every group!' : 'The hidden groups were:';
       $('overlist').innerHTML = puzzle.groups.map((g, i) =>
@@ -402,8 +406,6 @@
     $('submitbtn').onclick = () => apply(submit(state));
     $('shufbtn').onclick = () => apply(shuffleBoard(state));
     $('clearbtn').onclick = () => apply(deselect(state));
-    $('againbtn').onclick = () => apply(replay(state));
-    $('nextbtn').onclick = () => apply(nextPuzzle(state));
     $('exitbtn').onclick = closeGame;
     $('overnext').onclick = () => apply(nextPuzzle(state));
     $('overagain').onclick = () => apply(replay(state));

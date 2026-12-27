@@ -804,7 +804,7 @@ assert.ok(fs.readFileSync('feed/sw.js', 'utf8').includes("'tetris.js?v=' + VERSI
 assert.ok(playFile.includes("url: gameUrl('scrabble')"));
 assert.ok(/scrabble:[\s\S]{0,220}local: true/.test(playFile));
 assert.ok(fs.readFileSync('feed/sw.js', 'utf8').includes("'scrabble.js?v=' + VERSION"));
-assert.ok(playFile.includes("url: gameUrl('groups')"));
+assert.ok(playFile.includes("url: gameUrl('groups.html')"));
 assert.ok(/groups:[\s\S]{0,220}local: true/.test(playFile));
 assert.ok(fs.readFileSync('feed/sw.js', 'utf8').includes("'groups.js?v=' + VERSION"));
 assert.ok(fs.readFileSync('feed/groups.html', 'utf8').includes('groups.js?v=1.9.320'));

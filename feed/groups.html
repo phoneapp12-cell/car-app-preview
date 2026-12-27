@@ -39,8 +39,7 @@
   .acts { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
   .acts button, .overacts button, .navacts button { min-height: 48px; border-radius: 14px; border: 1px solid #DAD3C8; background: #FFFcf7; font-weight: 800; }
   .acts button:disabled { opacity: .4; }
-  #submitbtn, #nextbtn, #overnext { background: #3F6E55; color: #fff; border-color: #3F6E55; }
-  .navacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  #submitbtn, #overnext { background: #3F6E55; color: #fff; border-color: #3F6E55; }
   .over { margin-top: 8px; padding: 14px; border-radius: 18px; background: #FFFcf7; border: 1px solid #DAD3C8; }
   .over h2 { margin: 0 0 10px; font-size: 1.2rem; }
   .overlist { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -61,7 +60,7 @@
         <p class="sub" id="roundn">Puzzle</p>
       </div>
     </div>
-    <p class="help">Three hidden questions. Twelve mixed-up answers. Find which 4 labels belong together. You get 4 attempts.</p>
+    <p class="help" id="help">Three hidden questions. Twelve mixed-up answers. Find which 4 labels belong together. You get 4 attempts.</p>
     <div class="meta">
       <span id="leftn">4 attempts left</span>
       <span class="dots" id="dots" aria-hidden="true"></span>
@@ -73,10 +72,6 @@
       <button type="button" id="shufbtn">Shuffle</button>
       <button type="button" id="clearbtn">Deselect</button>
       <button type="button" id="submitbtn">Submit</button>
-    </div>
-    <div class="navacts">
-      <button type="button" id="againbtn">Replay puzzle</button>
-      <button type="button" id="nextbtn">Next puzzle</button>
     </div>
     <div class="over" id="over" hidden>
       <h2 id="overtitle">Round over</h2>

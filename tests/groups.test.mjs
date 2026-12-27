@@ -125,7 +125,7 @@ test('Groups is wired into Info Book Games like the other local games', () => {
   assert.match(html, /Shuffle/);
   assert.match(html, /Deselect/);
   assert.match(html, /Next puzzle/);
-  assert.match(play, /url: gameUrl\('groups'\)/);
+  assert.match(play, /url: gameUrl\('groups\.html'\)/);
   assert.match(play, /ib-groups-close/);
   assert.match(today, /data-art="groups"/);
   assert.match(today, /Find the 3 hidden groups/);
