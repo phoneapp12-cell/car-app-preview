@@ -117,6 +117,14 @@ html.today-look .load.note,html.today-look #feed > .load{font-size:.8rem;padding
 .today-game.sr{background:linear-gradient(135deg,#ff7eb6,#ffa24c)}
 .today-game.sc{background:linear-gradient(135deg,#6cc7ff,#b18cff)}
 .today-game.te{background:linear-gradient(135deg,#5fe0b6,#3ccf9a);color:#083326}
+.today-game.gr{background:linear-gradient(135deg,#f6e27a,#7eb4d6);color:#1B1916}
+.today-gtile.gr .gtile-play{color:#1B1916}
+.gtile-group{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font:800 .95rem/1 var(--today-sans);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.today-games-hero .gtile-group{width:36px;height:36px;font-size:1.15rem}
+.gtile-group.g1{background:#f6e27a;color:#1B1916}
+.gtile-group.g2{background:#b7d7a8;color:#1B1916}
+.gtile-group.g3{background:#a9c7ea;color:#1B1916}
+html.today-look .mf-games .gtile-group{width:18px;height:18px;font-size:.7rem}
 .today-games-hero{gap:16px;margin:12px 0 24px}
 .today-gtile{display:flex;align-items:stretch;gap:14px;padding:0;overflow:hidden;min-height:132px;border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.12),0 16px 28px rgba(0,0,0,.12);text-align:left}
 .today-games-hero .today-gtile{min-height:168px}
