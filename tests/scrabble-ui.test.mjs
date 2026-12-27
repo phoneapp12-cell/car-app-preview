@@ -48,6 +48,6 @@ const playSrc = fs.readFileSync(new URL('../feed/play.js', import.meta.url), 'ut
 assert.ok(playSrc.includes('data-open='), 'Your turn card carries the game id');
 assert.ok(playSrc.includes('encodeURIComponent(openId)') && playSrc.includes('scrabble-open'), 'iframe URL includes the game id');
 assert.ok(playSrc.includes('data-scrcancel'), 'Your turn card can offer Cancel this game');
-assert.ok(playSrc.includes("kind === 'sugar' || kind === 'scrabble'"), 'Scrabble fills the phone like the other games');
+assert.ok(playSrc.includes("kind === 'sugar' || kind === 'scrabble' || kind === 'groups'"), 'Scrabble fills the phone like the other games');
 
 console.log('scrabble-ui tests ok');
