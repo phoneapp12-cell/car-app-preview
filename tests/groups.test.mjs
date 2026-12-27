@@ -36,6 +36,29 @@ test('puzzle bank has at least 20 valid family rounds', () => {
   assert.doesNotMatch(themes, /\b(rugby|cricket|nudes?|casino|alcohol)\b/i);
 });
 
+test('puzzles get slightly harder and keep 3 questions with 4 unique labels', () => {
+  const rank = G.DIFFICULTY_RANK;
+  assert.deepEqual(Object.keys(rank), ['Easy', 'Medium', 'Tricky', 'Hard']);
+  let prev = 0;
+  const seenTiers = new Set();
+  for (const puzzle of G.PUZZLES) {
+    assert.ok(rank[puzzle.difficulty], puzzle.id + ' needs a difficulty tier');
+    assert.ok(rank[puzzle.difficulty] >= prev, puzzle.id + ' difficulty dipped');
+    prev = rank[puzzle.difficulty];
+    seenTiers.add(puzzle.difficulty);
+    assert.equal(puzzle.groups.length, 3, puzzle.id);
+    const questions = puzzle.groups.map(g => g.q);
+    assert.equal(new Set(questions).size, 3, puzzle.id + ' needs 3 distinct questions');
+    puzzle.groups.forEach(g => assert.equal(g.a.length, 4, puzzle.id + ' ' + g.q));
+    const labels = puzzle.groups.flatMap(g => g.a);
+    assert.equal(labels.length, 12, puzzle.id);
+    assert.equal(new Set(labels.map(s => String(s).trim().toLowerCase())).size, 12, puzzle.id + ' labels must be unique');
+  }
+  assert.equal(G.PUZZLES[0].difficulty, 'Easy');
+  assert.equal(G.PUZZLES[G.PUZZLES.length - 1].difficulty, 'Hard');
+  for (const tier of ['Easy', 'Medium', 'Tricky', 'Hard']) assert.ok(seenTiers.has(tier), tier);
+});
+
 test('selecting four matching labels reveals the hidden question', () => {
   let st = G.newRound(0, () => 0.1);
   const group = G.PUZZLES[0].groups[0];
@@ -124,6 +147,9 @@ test('Link Four is wired into Info Book Games like the other local games', () =>
   assert.match(html, /<title>Link Four<\/title>/);
   assert.match(html, /Exit Link Four/);
   assert.match(html, /<h1>Link Four<\/h1>/);
+  assert.match(html, /id="diffn"/);
+  assert.match(src, /difficulty: 'Easy'/);
+  assert.match(src, /difficulty: 'Hard'/);
   assert.doesNotMatch(html, /Groups/);
   assert.match(html, /Submit/);
   assert.match(html, /Shuffle/);

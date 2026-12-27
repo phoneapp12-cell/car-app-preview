@@ -7,126 +7,130 @@
   const SAVE_KEY = 'ib-groups';
   const CLOSE_MSG = 'ib-groups-close';
 
+  const DIFFICULTY_RANK = { Easy: 1, Medium: 2, Tricky: 3, Hard: 4 };
+
+  /* Rounds stay family-friendly and ramp Easy → Medium → Tricky → Hard.
+     Later boards use tighter themes, wordplay, and decoys, with one fair grouping. */
   const PUZZLES = [
-    { id: 'jeans-food-birds', groups: [
+    { id: 'jeans-food-birds', difficulty: 'Easy', groups: [
       { q: 'Types of jeans', a: ['Skinny', 'Bootcut', 'Straight', 'Flare'] },
       { q: 'Food groups', a: ['Dairy', 'Grains', 'Protein', 'Vegetables'] },
       { q: 'New Zealand birds', a: ['Kiwi', 'Tūī', 'Kea', 'Pūkeko'] }
     ]},
-    { id: 'pizza-strings-weather', groups: [
+    { id: 'pizza-strings-weather', difficulty: 'Easy', groups: [
       { q: 'Pizza toppings', a: ['Pepperoni', 'Mushroom', 'Olive', 'Capsicum'] },
       { q: 'String instruments', a: ['Violin', 'Cello', 'Guitar', 'Harp'] },
       { q: 'Kinds of weather', a: ['Sunny', 'Rainy', 'Windy', 'Foggy'] }
     ]},
-    { id: 'icecream-dogs-planets', groups: [
+    { id: 'icecream-dogs-planets', difficulty: 'Easy', groups: [
       { q: 'Ice cream flavours', a: ['Vanilla', 'Chocolate', 'Strawberry', 'Mint'] },
       { q: 'Dog breeds', a: ['Labrador', 'Beagle', 'Poodle', 'Husky'] },
       { q: 'Inner planets', a: ['Mercury', 'Venus', 'Earth', 'Mars'] }
     ]},
-    { id: 'cities-cards-breakfast', groups: [
-      { q: 'New Zealand cities', a: ['Auckland', 'Wellington', 'Christchurch', 'Dunedin'] },
-      { q: 'Card games', a: ['Snap', 'Uno', 'Poker', 'Bridge'] },
-      { q: 'Breakfast foods', a: ['Toast', 'Porridge', 'Pancakes', 'Muesli'] }
-    ]},
-    { id: 'shoes-farm-rainbow', groups: [
+    { id: 'shoes-farm-rainbow', difficulty: 'Easy', groups: [
       { q: 'Types of shoes', a: ['Sneakers', 'Sandals', 'Gumboots', 'Slippers'] },
       { q: 'Farm animals', a: ['Cow', 'Sheep', 'Pig', 'Goat'] },
       { q: 'Rainbow colours', a: ['Red', 'Yellow', 'Green', 'Blue'] }
     ]},
-    { id: 'board-citrus-school', groups: [
+    { id: 'cities-cards-breakfast', difficulty: 'Easy', groups: [
+      { q: 'New Zealand cities', a: ['Auckland', 'Wellington', 'Christchurch', 'Dunedin'] },
+      { q: 'Card games', a: ['Snap', 'Uno', 'Poker', 'Bridge'] },
+      { q: 'Breakfast foods', a: ['Toast', 'Porridge', 'Pancakes', 'Muesli'] }
+    ]},
+    { id: 'board-citrus-school', difficulty: 'Easy', groups: [
       { q: 'Board games', a: ['Chess', 'Checkers', 'Ludo', 'Monopoly'] },
       { q: 'Citrus fruit', a: ['Lemon', 'Lime', 'Orange', 'Grapefruit'] },
       { q: 'School subjects', a: ['Maths', 'Science', 'English', 'Art'] }
     ]},
-    { id: 'tales-pasta-sea', groups: [
-      { q: 'Fairy-tale characters', a: ['Cinderella', 'Rapunzel', 'Pinocchio', 'Aladdin'] },
-      { q: 'Pasta shapes', a: ['Spaghetti', 'Penne', 'Fusilli', 'Lasagne'] },
-      { q: 'Sea creatures', a: ['Dolphin', 'Octopus', 'Seahorse', 'Starfish'] }
-    ]},
-    { id: 'kiwi-kitchen-trees', groups: [
+    { id: 'kiwi-kitchen-trees', difficulty: 'Medium', groups: [
       { q: 'Kiwi sayings', a: ['Sweet as', 'Choice', 'Yeah nah', 'She’ll be right'] },
       { q: 'Kitchen tools', a: ['Whisk', 'Spatula', 'Colander', 'Rolling pin'] },
       { q: 'Garden trees', a: ['Oak', 'Pine', 'Willow', 'Maple'] }
     ]},
-    { id: 'dance-gems-fillings', groups: [
-      { q: 'Dance styles', a: ['Ballet', 'Tango', 'Hip hop', 'Waltz'] },
-      { q: 'Gemstones', a: ['Ruby', 'Emerald', 'Sapphire', 'Diamond'] },
-      { q: 'Sandwich fillings', a: ['Ham', 'Cheese', 'Egg', 'Tuna'] }
-    ]},
-    { id: 'nztrees-sweets-garden', groups: [
+    { id: 'nztrees-sweets-garden', difficulty: 'Medium', groups: [
       { q: 'New Zealand trees', a: ['Kauri', 'Rimu', 'Tōtara', 'Pōhutukawa'] },
       { q: 'Kiwi sweet treats', a: ['Pavlova', 'Lolly cake', 'Anzac slice', 'Afghans'] },
       { q: 'Garden tools', a: ['Spade', 'Hose', 'Trowel', 'Wheelbarrow'] }
     ]},
-    { id: 'hats-insects-vehicles', groups: [
-      { q: 'Types of hats', a: ['Beanie', 'Cap', 'Sunhat', 'Beret'] },
-      { q: 'Garden insects', a: ['Bee', 'Ant', 'Ladybird', 'Butterfly'] },
-      { q: 'Ways to travel', a: ['Bus', 'Train', 'Ferry', 'Bicycle'] }
-    ]},
-    { id: 'cheese-flowers-draw', groups: [
-      { q: 'Types of cheese', a: ['Cheddar', 'Brie', 'Feta', 'Mozzarella'] },
-      { q: 'Garden flowers', a: ['Rose', 'Daisy', 'Tulip', 'Sunflower'] },
-      { q: 'Drawing tools', a: ['Pencil', 'Crayon', 'Marker', 'Charcoal'] }
-    ]},
-    { id: 'veg-continents-clock', groups: [
-      { q: 'Vegetables', a: ['Carrot', 'Potato', 'Broccoli', 'Pumpkin'] },
-      { q: 'Continents', a: ['Africa', 'Asia', 'Europe', 'Australia'] },
-      { q: 'Parts of a clock', a: ['Hour hand', 'Minute hand', 'Numbers', 'Alarm'] }
-    ]},
-    { id: 'camp-berries-places', groups: [
-      { q: 'Camping gear', a: ['Tent', 'Torch', 'Sleeping bag', 'Compass'] },
-      { q: 'Berries', a: ['Strawberry', 'Blueberry', 'Raspberry', 'Blackberry'] },
-      { q: 'New Zealand towns', a: ['Rotorua', 'Taupō', 'Queenstown', 'Nelson'] }
-    ]},
-    { id: 'bakery-hair-appliances', groups: [
-      { q: 'Bakery treats', a: ['Croissant', 'Bagel', 'Muffin', 'Scone'] },
-      { q: 'Hair styles', a: ['Plait', 'Bun', 'Ponytail', 'Bob'] },
-      { q: 'Kitchen appliances', a: ['Toaster', 'Kettle', 'Blender', 'Microwave'] }
-    ]},
-    { id: 'tea-shellfish-workshop', groups: [
+    { id: 'tea-shellfish-workshop', difficulty: 'Medium', groups: [
       { q: 'Types of tea', a: ['Green tea', 'Black tea', 'Herbal tea', 'Chai'] },
       { q: 'New Zealand shellfish', a: ['Mussel', 'Pipi', 'Pāua', 'Oyster'] },
       { q: 'Workshop tools', a: ['Hammer', 'Saw', 'Drill', 'Spanner'] }
     ]},
-    { id: 'genres-soup-layers', groups: [
-      { q: 'Music styles', a: ['Jazz', 'Pop', 'Classical', 'Folk'] },
-      { q: 'Kinds of soup', a: ['Pumpkin', 'Minestrone', 'Chowder', 'Broth'] },
-      { q: 'Winter clothes', a: ['Jacket', 'Jumper', 'Scarf', 'Gloves'] }
-    ]},
-    { id: 'maori-numbers-colours-greet', groups: [
-      { q: 'Māori numbers', a: ['Tahi', 'Rua', 'Toru', 'Whā'] },
-      { q: 'Māori colours', a: ['Whero', 'Kōwhai', 'Kākāriki', 'Kikorangi'] },
-      { q: 'Māori greetings', a: ['Kia ora', 'Tēnā koe', 'Mōrena', 'Ka kite'] }
-    ]},
-    { id: 'heroes-outer-cereal', groups: [
-      { q: 'Comic-book heroes', a: ['Batman', 'Superman', 'Spider-Man', 'Wonder Woman'] },
-      { q: 'Outer planets', a: ['Jupiter', 'Saturn', 'Uranus', 'Neptune'] },
-      { q: 'Breakfast cereals', a: ['Weet-Bix', 'Cornflakes', 'Puffed rice', 'Porridge oats'] }
-    ]},
-    { id: 'boats-fruit-seasons', groups: [
-      { q: 'Small boats', a: ['Kayak', 'Yacht', 'Dinghy', 'Waka'] },
-      { q: 'Everyday fruit', a: ['Apple', 'Banana', 'Pear', 'Grape'] },
-      { q: 'Seasons', a: ['Spring', 'Summer', 'Autumn', 'Winter'] }
-    ]},
-    { id: 'pieces-sky-bake', groups: [
-      { q: 'Game pieces', a: ['Dice', 'Token', 'Spinner', 'Counter'] },
-      { q: 'Things in the sky', a: ['Sun', 'Moon', 'Star', 'Cloud'] },
-      { q: 'Baking basics', a: ['Flour', 'Sugar', 'Butter', 'Eggs'] }
-    ]},
-    { id: 'bread-fish-band', groups: [
+    { id: 'bread-fish-band', difficulty: 'Medium', groups: [
       { q: 'Sandwich breads', a: ['White', 'Wholemeal', 'Wrap', 'Pita'] },
       { q: 'New Zealand fish', a: ['Snapper', 'Tarakihi', 'Gurnard', 'Kahawai'] },
       { q: 'Band instruments', a: ['Drum', 'Trumpet', 'Flute', 'Piano'] }
     ]},
-    { id: 'holidays-pets-rooms', groups: [
-      { q: 'Family holidays', a: ['Christmas', 'Easter', 'Matariki', 'Halloween'] },
-      { q: 'Pet animals', a: ['Cat', 'Rabbit', 'Goldfish', 'Guinea pig'] },
-      { q: 'Rooms in a house', a: ['Kitchen', 'Bedroom', 'Bathroom', 'Lounge'] }
+    { id: 'camp-berries-places', difficulty: 'Medium', groups: [
+      { q: 'Camping gear', a: ['Tent', 'Torch', 'Sleeping bag', 'Compass'] },
+      { q: 'Berries', a: ['Strawberry', 'Blueberry', 'Raspberry', 'Blackberry'] },
+      { q: 'New Zealand towns', a: ['Rotorua', 'Taupō', 'Queenstown', 'Nelson'] }
     ]},
-    { id: 'schoolbag-shapes-drinks', groups: [
-      { q: 'School bag items', a: ['Backpack', 'Lunchbox', 'Pencil case', 'Drink bottle'] },
-      { q: 'Simple shapes', a: ['Circle', 'Square', 'Triangle', 'Rectangle'] },
+    { id: 'maori-numbers-colours-greet', difficulty: 'Medium', groups: [
+      { q: 'Māori numbers', a: ['Tahi', 'Rua', 'Toru', 'Whā'] },
+      { q: 'Māori colours', a: ['Whero', 'Kōwhai', 'Kākāriki', 'Kikorangi'] },
+      { q: 'Māori greetings', a: ['Kia ora', 'Tēnā koe', 'Mōrena', 'Ka kite'] }
+    ]},
+    { id: 'fruit-colours-birds-tools', difficulty: 'Tricky', groups: [
+      { q: 'Fruit that are also colour names', a: ['Orange', 'Peach', 'Plum', 'Cherry'] },
+      { q: 'New Zealand forest birds', a: ['Kererū', 'Weka', 'Kākā', 'Ruru'] },
+      { q: 'Kitchen tools', a: ['Whisk', 'Spatula', 'Colander', 'Rolling pin'] }
+    ]},
+    { id: 'fly-dance-gems', difficulty: 'Tricky', groups: [
+      { q: 'Names that end in fly', a: ['Butterfly', 'Dragonfly', 'Firefly', 'Housefly'] },
+      { q: 'Dance styles', a: ['Ballet', 'Tango', 'Hip hop', 'Waltz'] },
+      { q: 'Gemstones', a: ['Ruby', 'Emerald', 'Sapphire', 'Diamond'] }
+    ]},
+    { id: 'three-bird-kinds', difficulty: 'Tricky', groups: [
+      { q: 'Farm birds', a: ['Hen', 'Duck', 'Goose', 'Turkey'] },
+      { q: 'Native New Zealand birds', a: ['Kererū', 'Weka', 'Kākā', 'Takahē'] },
+      { q: 'Garden songbirds', a: ['Sparrow', 'Blackbird', 'Thrush', 'Starling'] }
+    ]},
+    { id: 'ball-weather-subjects', difficulty: 'Tricky', groups: [
+      { q: 'Words before ball', a: ['Basket', 'Foot', 'Volley', 'Net'] },
+      { q: 'Kinds of weather', a: ['Hail', 'Frost', 'Thunder', 'Drizzle'] },
+      { q: 'School subjects', a: ['History', 'Geography', 'Music', 'Drama'] }
+    ]},
+    { id: 'post-boats-seasons', difficulty: 'Tricky', groups: [
+      { q: 'Words after post', a: ['Card', 'Office', 'Box', 'Code'] },
+      { q: 'Small boats', a: ['Kayak', 'Yacht', 'Dinghy', 'Waka'] },
+      { q: 'Seasons', a: ['Spring', 'Summer', 'Autumn', 'Winter'] }
+    ]},
+    { id: 'shoe-cities-drinks', difficulty: 'Tricky', groups: [
+      { q: 'Parts of a shoe', a: ['Lace', 'Sole', 'Heel', 'Tongue'] },
+      { q: 'New Zealand cities', a: ['Hamilton', 'Napier', 'Whanganui', 'Invercargill'] },
       { q: 'Hot drinks', a: ['Milo', 'Hot chocolate', 'Coffee', 'Tea'] }
+    ]},
+    { id: 'cake-sea-boards', difficulty: 'Hard', groups: [
+      { q: 'Words before cake', a: ['Pan', 'Cup', 'Cheese', 'Fruit'] },
+      { q: 'Sea creatures', a: ['Dolphin', 'Octopus', 'Seahorse', 'Starfish'] },
+      { q: 'Board games', a: ['Chess', 'Checkers', 'Ludo', 'Scrabble'] }
+    ]},
+    { id: 'fish-pets-sky', difficulty: 'Hard', groups: [
+      { q: 'Words before fish', a: ['Jelly', 'Star', 'Sword', 'Cat'] },
+      { q: 'Pet animals', a: ['Dog', 'Rabbit', 'Hamster', 'Guinea pig'] },
+      { q: 'Things in the sky', a: ['Moon', 'Planet', 'Comet', 'Cloud'] }
+    ]},
+    { id: 'butter-trees-cards', difficulty: 'Hard', groups: [
+      { q: 'Words after butter', a: ['Fly', 'Cup', 'Milk', 'Scotch'] },
+      { q: 'New Zealand trees', a: ['Kauri', 'Rimu', 'Tōtara', 'Kahikatea'] },
+      { q: 'Card games', a: ['Snap', 'Uno', 'Poker', 'Bridge'] }
+    ]},
+    { id: 'animal-verbs-pasta-winter', difficulty: 'Hard', groups: [
+      { q: 'Animals that are also verbs', a: ['Duck', 'Seal', 'Bat', 'Crane'] },
+      { q: 'Pasta shapes', a: ['Spaghetti', 'Penne', 'Fusilli', 'Lasagne'] },
+      { q: 'Winter clothes', a: ['Jacket', 'Jumper', 'Scarf', 'Gloves'] }
+    ]},
+    { id: 'sun-kiwi-english-beach', difficulty: 'Hard', groups: [
+      { q: 'Words after sun', a: ['Shine', 'Flower', 'Glasses', 'Rise'] },
+      { q: 'New Zealand English', a: ['Jandals', 'Togs', 'Bach', 'Chilly bin'] },
+      { q: 'Beach gear', a: ['Towel', 'Bucket', 'Spade', 'Sunhat'] }
+    ]},
+    { id: 'tooth-veg-continents', difficulty: 'Hard', groups: [
+      { q: 'Words after tooth', a: ['Brush', 'Paste', 'Ache', 'Fairy'] },
+      { q: 'Vegetables', a: ['Carrot', 'Potato', 'Broccoli', 'Pumpkin'] },
+      { q: 'Continents', a: ['Africa', 'Asia', 'Europe', 'Australia'] }
     ]}
   ];
 
@@ -156,6 +160,7 @@
       errors.push('need 3 groups');
       return errors;
     }
+    if (!puzzle.difficulty || !DIFFICULTY_RANK[puzzle.difficulty]) errors.push('need a difficulty tier');
     const seenQ = new Set();
     const seenA = new Set();
     puzzle.groups.forEach((g, gi) => {
@@ -304,7 +309,7 @@
   }
 
   const api = {
-    PUZZLES, MAX_MISTAKES, GROUP_SIZE, GROUP_COUNT, SAVE_KEY, CLOSE_MSG,
+    PUZZLES, DIFFICULTY_RANK, MAX_MISTAKES, GROUP_SIZE, GROUP_COUNT, SAVE_KEY, CLOSE_MSG,
     puzzleAt, validatePuzzle, allLabels, newRound, toggle, deselect, shuffleBoard, submit,
     nextPuzzle, replay, remainingGroups, keyOf
   };
@@ -347,6 +352,10 @@
     if (!state) return;
     const puzzle = puzzleAt(state.puzzleIndex);
     $('roundn').textContent = 'Puzzle ' + (state.puzzleIndex + 1) + ' of ' + PUZZLES.length;
+    if ($('diffn')) {
+      $('diffn').hidden = !puzzle.difficulty;
+      $('diffn').textContent = puzzle.difficulty || '';
+    }
     $('leftn').textContent = attemptsLeft() + ' attempt' + (attemptsLeft() === 1 ? '' : 's') + ' left';
     const dots = [];
     for (let i = 0; i < MAX_MISTAKES; i++) dots.push('<i class="' + (i < state.mistakes ? 'gone' : '') + '"></i>');
