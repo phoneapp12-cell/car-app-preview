@@ -1,4 +1,4 @@
-/* Info Book 1.9.320 — Groups: find 3 hidden groups of 4 labels.
+/* Info Book 1.9.320 — Link Four: find 3 hidden groups of 4 labels.
    Family-friendly puzzles. Categories stay hidden until a matching four is submitted. */
 (function (root) {
   const MAX_MISTAKES = 4;

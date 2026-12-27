@@ -86,7 +86,7 @@ test('tab bar and magazine side menu expose Today, Notifications, Games and You;
   assert.match(js, /data-art="tetris"/);
   assert.match(js, /data-art="groups"/);
   assert.match(js, /Sugar Rush/);
-  assert.match(js, /Groups/);
+  assert.match(js, /Link Four/);
   assert.match(js, /function sugarLevel/);
   assert.match(js, /<p class="mfsec">Settings<\/p>/);
   assert.match(js, /IS_ADMIN/);

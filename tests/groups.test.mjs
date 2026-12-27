@@ -119,14 +119,21 @@ test('duplicate guesses do not spend an attempt, shuffle and deselect keep the r
   assert.deepEqual(st.board.slice().sort(), before.slice().sort());
 });
 
-test('Groups is wired into Info Book Games like the other local games', () => {
+test('Link Four is wired into Info Book Games like the other local games', () => {
   assert.match(html, /groups\.js\?v=1\.9\.320/);
+  assert.match(html, /<title>Link Four<\/title>/);
+  assert.match(html, /Exit Link Four/);
+  assert.match(html, /<h1>Link Four<\/h1>/);
+  assert.doesNotMatch(html, /Groups/);
   assert.match(html, /Submit/);
   assert.match(html, /Shuffle/);
   assert.match(html, /Deselect/);
   assert.match(html, /Next puzzle/);
   assert.match(play, /url: gameUrl\('groups\.html'\)/);
+  assert.match(play, /title: 'Link Four'/);
   assert.match(play, /ib-groups-close/);
   assert.match(today, /data-art="groups"/);
-  assert.match(today, /Find the 3 hidden groups/);
+  assert.match(today, /Link Four/);
+  assert.match(today, /Link 4 labels that belong together/);
+  assert.doesNotMatch(today, />Groups</);
 });

@@ -34,7 +34,7 @@ cat > "$out/_headers" <<'H'
 /feed/sugar-rush.html
   ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN
-# 1.9.320 Groups opens in the same feed window.
+# 1.9.320 Link Four opens in the same feed window.
 /feed/groups
   ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN

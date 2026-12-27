@@ -307,12 +307,12 @@
     return `${sugar}
       <button type="button" class="today-game today-gtile sc" data-art="scrabble"><span class="gtile-art" aria-hidden="true"><span class="gtile-letter">S</span><span class="gtile-letter">C</span><span class="gtile-letter">R</span></span><span class="gtile-body"><b class="gtile-name">Scrabble</b><small class="gtile-hook">Make words. Play a friend or the computer.</small>${scrabBest ? '<small class="gtile-best">' + scrabBest + '</small>' : ''}<span class="gtile-play" data-gplay="scrabble">Play</span></span></button>
       <button type="button" class="today-game today-gtile te" data-art="tetris"><span class="gtile-art" aria-hidden="true"><img src="img/play/tetris.svg" alt=""></span><span class="gtile-body"><b class="gtile-name">Tetris</b><small class="gtile-hook">Drop, rotate, clear the line.</small>${tetBest ? '<small class="gtile-best">' + tetBest + '</small>' : ''}<span class="gtile-play" data-gplay="tetris">Play</span></span></button>
-      <button type="button" class="today-game today-gtile gr" data-art="groups"><span class="gtile-art" aria-hidden="true"><span class="gtile-group g1">4</span><span class="gtile-group g2">4</span><span class="gtile-group g3">4</span></span><span class="gtile-body"><b class="gtile-name">Groups</b><small class="gtile-hook">Find the 3 hidden groups of 4 labels.</small><span class="gtile-play" data-gplay="groups">Play</span></span></button>`;
+      <button type="button" class="today-game today-gtile gr" data-art="groups"><span class="gtile-art" aria-hidden="true"><span class="gtile-group g1">4</span><span class="gtile-group g2">4</span><span class="gtile-group g3">4</span></span><span class="gtile-body"><b class="gtile-name">Link Four</b><small class="gtile-hook">Link 4 labels that belong together.</small><span class="gtile-play" data-gplay="groups">Play</span></span></button>`;
   }
   function drawGamesPage() {
     const m = $('#feed'); if (!m) return;
     m.innerHTML = `<div class="today-page today-games-page"><h1>Let’s play.</h1>
-      <p class="lede">Pick a game. Sugar Rush, Scrabble, Tetris and Groups all open from here.</p>
+      <p class="lede">Pick a game. Sugar Rush, Scrabble, Tetris and Link Four all open from here.</p>
       <div class="today-games today-games-hero">${gameTiles()}</div></div>`;
   }
   function drawYouPage() {

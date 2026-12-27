@@ -264,8 +264,8 @@
     scrabble: { url: gameUrl('scrabble'), title: 'Scrabble', host: 'Info Book', live: 'Play the computer, pass the phone, or challenge family', local: true },
     // 1.9.156 Sugar Rush level 1 (Shane only for now; the page itself checks too). ship-pages.sh sends SAMEORIGIN for /feed/sugar-rush.
     sugar: { url: gameUrl('sugar-rush'), title: 'Sugar Rush', host: 'Info Book', live: 'Levels 1–31 · five new countries, from the Solomon Islands to Indonesia', local: true },
-    // 1.9.320 Groups: 3 hidden questions, 12 labels. ship-pages.sh sends SAMEORIGIN for /feed/groups.
-    groups: { url: gameUrl('groups.html'), title: 'Groups', host: 'Info Book', live: 'Find the 3 hidden groups of 4 labels', local: true }
+    // 1.9.320 Link Four: 3 hidden questions, 12 labels. ship-pages.sh sends SAMEORIGIN for /feed/groups.
+    groups: { url: gameUrl('groups.html'), title: 'Link Four', host: 'Info Book', live: 'Link 4 labels that belong together', local: true }
   };
   let artWin, artFrame, artScroll = 0, artHist = false, artBtn = null, artKind = null;
   const ART_KEY = 'ib-art-open';
