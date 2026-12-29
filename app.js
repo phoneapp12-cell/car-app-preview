@@ -2,7 +2,7 @@
 'use strict';
 const { DAY, MONL, WDL, todayT, todayISO, parseD, isoT, daysLeft, addDays, addMonths, fmt, fmtY, fmtW, fmtLong, fmtTime,
   money, holidaysBetween, nzHolidays, REPEATS, nextDue, billDates, nextBday, bdayAge, bdayDates, ordinal, repeatDates, REPEAT_LABEL, repeatText, PET_CARE, careDue, careNextAfter, careEvery, dueItems, status, kvGet, kvSet, runCheck, GARDEN_IDS, gardenJobs } = DD;
-const APP_VERSION = '2.29.38';
+const APP_VERSION = '2.29.39';
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = p => p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -15595,7 +15595,7 @@ function homeEvents() {
 
 
 /* ================= VIDEOS ================= */
-// VIDEO_LIST_UPDATED = '2026-12-27'
+// VIDEO_LIST_UPDATED = '2026-12-30'
 const VIDEO_CATS = [
   { id: 'tech', name: 'Latest technology', sub: 'New technology, explained' },
   { id: 'nz', name: 'NZ product reviews', sub: 'Product tech reviews from New Zealand' },
@@ -15619,7 +15619,7 @@ const VIDEOS = [
   { id: '682aDnVGUsM', title: 'Clip it on. Catch the moment with the Insta360 GO Ultra', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=682aDnVGUsM', reason: 'PB Tech shows the Insta360 GO Ultra clip-on action camera.' },
   { id: 'cgYHbM8zr90', title: 'I’m IN LOVE with my DJI vacuum 😭', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=cgYHbM8zr90', reason: 'TechSauce reviews the DJI vacuum he has fallen for.' },
   { id: 'C9rnILTVl8w', title: 'Stop turning your music up. Cancel the noise instead 🎧 Edifier WH950NB Pro', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=C9rnILTVl8w', reason: 'PB Tech shows the Edifier WH950NB Pro headphones.' },
-  { id: 'KCFlmo8_oWg', title: 'Fiio Snowsky', channel: 'PB Tech', category: 'nz', url: 'https://www.youtube.com/watch?v=KCFlmo8_oWg', reason: 'PB Tech shows the Fiio Snowsky.' },
+  { id: 'R0YRrfxE6H4', title: 'NEW iPhone 18 Pro Max Review: I Was WRONG!!', channel: 'TechSauce', category: 'nz', url: 'https://www.youtube.com/watch?v=R0YRrfxE6H4', reason: 'TechSauce reviews the new iPhone 18 Pro Max.' },
   { id: '2NhHgh5eTEo', title: 'Prep Your Garden Before You Go Away This Summer | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=2NhHgh5eTEo', reason: 'Gardening Australia on getting your garden ready before you go away this summer.' },
   { id: 'CkAg3RLv1-E', title: 'Top Tips for Citrus Success! | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=CkAg3RLv1-E', reason: 'Gardening Australia’s top tips for healthier citrus trees.' },
   { id: 'hcKbf9z8WzE', title: 'Summer gardening tasks you should not skip | Gardening 101 | Gardening Australia', channel: 'Gardening Australia', category: 'garden', url: 'https://www.youtube.com/watch?v=hcKbf9z8WzE', reason: 'Gardening Australia’s summer gardening tasks you should not skip, as New Zealand heads into summer.' },
