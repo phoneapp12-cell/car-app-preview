@@ -37,6 +37,60 @@ async function clip(env, rec, f, method, path, body) {
   return r.json();
 }
 
+// CIE xy from sRGB hex, plus mirek helpers. CLIP v2 colour is xy; warmth is mirek (153–500).
+const MIREK_MIN = 153, MIREK_MAX = 500;
+const clampMirek = n => Math.max(MIREK_MIN, Math.min(MIREK_MAX, Math.round(n)));
+function hexToXy(hex) {
+  let h = String(hex || '').trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(h)) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
+  const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const r = lin(parseInt(h.slice(0, 2), 16)), g = lin(parseInt(h.slice(2, 4), 16)), b = lin(parseInt(h.slice(4, 6), 16));
+  const X = r * 0.4124 + g * 0.3576 + b * 0.1805, Y = r * 0.2126 + g * 0.7152 + b * 0.0722, Z = r * 0.0193 + g * 0.1192 + b * 0.9505, s = X + Y + Z;
+  if (!(s > 0)) return { x: 0.3127, y: 0.3290 };
+  return { x: Math.round((X / s) * 1e4) / 1e4, y: Math.round((Y / s) * 1e4) / 1e4 };
+}
+function parseXy(color, hex) {
+  if (typeof hex === 'string' && hex) { const xy = hexToXy(hex); if (xy) return xy; }
+  if (typeof color === 'string') return hexToXy(color);
+  if (color && typeof color === 'object') {
+    if (typeof color.hex === 'string') return hexToXy(color.hex);
+    const src = color.xy && typeof color.xy === 'object' ? color.xy : color;
+    const x = +src.x, y = +src.y;
+    if (Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= 1 && y >= 0 && y <= 1) return { x, y };
+  }
+  return null;
+}
+function kelvinToMirek(k) { const n = +k; if (!Number.isFinite(n) || n < 1000 || n > 20000) return null; return clampMirek(1e6 / n); }
+function parseMirek(body) {
+  const ct = body.color_temperature;
+  if (ct == null && body.mirek == null && body.kelvin == null) return undefined;
+  if (ct && typeof ct === 'object') {
+    if (ct.mirek != null && ct.mirek !== '') { const n = +ct.mirek; return Number.isFinite(n) ? clampMirek(n) : null; }
+    if (ct.kelvin != null && ct.kelvin !== '') return kelvinToMirek(ct.kelvin);
+    return null;
+  }
+  if (ct != null && ct !== '') {
+    const n = +ct; if (!Number.isFinite(n)) return null;
+    if (n >= MIREK_MIN && n <= MIREK_MAX) return Math.round(n);
+    if (n >= 1000) return kelvinToMirek(n);
+    return null;
+  }
+  if (body.mirek != null && body.mirek !== '') { const n = +body.mirek; return Number.isFinite(n) ? clampMirek(n) : null; }
+  if (body.kelvin != null && body.kelvin !== '') return kelvinToMirek(body.kelvin);
+  return null;
+}
+function xyOf(src) { const xy = src && src.color && src.color.xy; return xy && Number.isFinite(+xy.x) && Number.isFinite(+xy.y) ? { x: +xy.x, y: +xy.y } : null; }
+function ctOf(src) {
+  const c = src && src.color_temperature; if (!c) return null;
+  const schema = c.mirek_schema || {}, mirek = Number.isFinite(+c.mirek) ? Math.round(+c.mirek) : null;
+  return { mirek, valid: c.mirek_valid !== false && mirek != null, mirek_min: Number.isFinite(+schema.mirek_minimum) ? +schema.mirek_minimum : MIREK_MIN, mirek_max: Number.isFinite(+schema.mirek_maximum) ? +schema.mirek_maximum : MIREK_MAX, kelvin: mirek ? Math.round(1e6 / mirek) : null };
+}
+function lightState(src) {
+  const color = xyOf(src), ct = ctOf(src);
+  return { color, color_temperature: ct, capabilities: { color: !!(src && src.color), color_temperature: !!(src && src.color_temperature) } };
+}
+
 export async function hueRoute(path, request, env, f, okOrigin, reply) {
   const url = new URL(request.url);
   if (path === '/hue/login') { // opened in the browser, not fetch: guarded by a one-time state from /hue/start
@@ -83,10 +137,10 @@ export async function hueRoute(path, request, env, f, okOrigin, reply) {
       // 2.23.87: include zones (e.g. Kitchen spotlights) alongside rooms so Kitchen can toggle every kitchen-named group
       const [rooms, zones, lights, groups, scenes] = await Promise.all(['room', 'zone', 'light', 'grouped_light', 'scene'].map(p => clip(env, rec, f, 'GET', p).then(x => x.data || []).catch(() => [])));
       const gl = Object.fromEntries(groups.map(g => [g.id, g]));
-      const mapGroup = r => { const g = (r.services || []).find(s => s.rtype === 'grouped_light'), G = g && gl[g.rid]; return { id: r.id, name: r.metadata && r.metadata.name, group: g && g.rid, on: !!(G && G.on && G.on.on), bri: G && G.dimming ? Math.round(G.dimming.brightness) : null }; };
+      const mapGroup = r => { const g = (r.services || []).find(s => s.rtype === 'grouped_light'), G = g && gl[g.rid]; return { id: r.id, name: r.metadata && r.metadata.name, group: g && g.rid, on: !!(G && G.on && G.on.on), bri: G && G.dimming ? Math.round(G.dimming.brightness) : null, ...lightState(G) }; };
       return reply(200, { setup: true, linked: true,
         rooms: [...rooms.map(mapGroup), ...zones.map(mapGroup)],
-        lights: lights.map(l => ({ id: l.id, name: l.metadata && l.metadata.name, on: !!(l.on && l.on.on), bri: l.dimming ? Math.round(l.dimming.brightness) : null, owner: l.owner && l.owner.rid })),
+        lights: lights.map(l => ({ id: l.id, name: l.metadata && l.metadata.name, on: !!(l.on && l.on.on), bri: l.dimming ? Math.round(l.dimming.brightness) : null, owner: l.owner && l.owner.rid, ...lightState(l) })),
         scenes: scenes.map(s => ({ id: s.id, name: s.metadata && s.metadata.name, room: s.group && s.group.rid })) });
     }
     if (path === '/hue/sensors') { // added with app 2.23.80: one entry per sensor device
@@ -125,6 +179,11 @@ export async function hueRoute(path, request, env, f, okOrigin, reply) {
       if (body.type !== 'light' && body.type !== 'grouped_light') return reply(400, { error: 'bad_type' });
       const p = {}; if (typeof body.on === 'boolean') p.on = { on: body.on };
       if (Number.isFinite(+body.bri) && body.bri !== null && body.bri !== undefined) p.dimming = { brightness: Math.max(1, Math.min(100, +body.bri)) };
+      const wantsColor = body.color != null || (typeof body.hex === 'string' && body.hex);
+      const mirek = parseMirek(body);
+      if (wantsColor && mirek !== undefined) return reply(400, { error: 'color_conflict' });
+      if (wantsColor) { const xy = parseXy(body.color, body.hex); if (!xy) return reply(400, { error: 'bad_color' }); p.color = { xy }; }
+      if (mirek !== undefined) { if (mirek == null) return reply(400, { error: 'bad_color_temperature' }); p.color_temperature = { mirek }; }
       if (!Object.keys(p).length) return reply(400, { error: 'nothing_to_do' });
       await clip(env, rec, f, 'PUT', body.type + '/' + id, p); return reply(200, { ok: true });
     }
