@@ -82,6 +82,43 @@ Public client ids and any client secret are Worker bindings, never files in this
 
 Set them with `npx wrangler secret put NAME` from this directory. Redirect URI: `https://phoneapp12-cell.github.io/car-app-preview/`.
 
+## Philips Hue colour and warmth
+
+`POST /hue/lights` still returns `rooms`, `lights` and `scenes`. Each room, zone and light now also includes:
+
+- `color`: `{ x, y }` CIE xy, or `null` when the resource has no colour
+- `color_temperature`: `{ mirek, valid, mirek_min, mirek_max, kelvin }`, or `null` when the resource has no warmth
+- `capabilities`: `{ color, color_temperature }` booleans
+
+Existing fields (`id`, `name`, `group`, `on`, `bri`, `owner`, scene `room`) are unchanged.
+
+`POST /hue/set` still accepts `{ key, type, id, on, bri }` and scene recall. It now also accepts, for `type` `light` or `grouped_light`:
+
+- `color`: CIE xy `{ x, y }`, `{ xy: { x, y } }`, a hex string (`"#ff8800"`), or `{ hex }`
+- `hex`: hex colour, converted to CIE xy
+- `color_temperature`: mirek `153`–`500`, `{ mirek }`, `{ kelvin }`, or Kelvin `1000`–`20000` (converted with `mirek = 1000000 / kelvin`)
+- `mirek` or `kelvin` as top-level aliases
+
+Send colour or colour temperature, not both (`400 {"error":"color_conflict"}`). Auth is unchanged: allowed Origin plus the phone Hue key in the JSON body.
+
+## ADT NZ / Alarm.com arm and disarm
+
+`POST /alarm/status` is unchanged: same Origin + Hue key, same `{ setup, linked, at, sensors, partitions, events }` shape. Each partition now also includes `id` and `canCommand`.
+
+New write endpoints, same Origin + Hue key as the other Hue/alarm writes:
+
+- `POST /alarm/command` with `{ key, action, partition? }`
+- `POST /alarm/arm` with `{ key, action?, partition? }` (`action` defaults to `arm_stay`)
+- `POST /alarm/disarm` with `{ key, partition? }`
+
+`action` is `arm_stay`, `arm_away` or `disarm` (aliases `stay` / `away` also work). Optional arm modifiers: `forceBypass`, `noEntryDelay`, `silentArming` (booleans). If `partition` is omitted, the first partition is used.
+
+The relay reuses the saved Alarm.com session in `EVENTS_KV` and sends the `afg` cookie back as the `ajaxrequestuniquekey` header. Command bodies use `Content-Type: application/json`. Success: `{ setup, linked, ok: true, action, partition: { id, name, state } }`.
+
+If the session cannot be renewed: `401 {"ok":false,"error":"session_refresh","needs":"refresh"}`. If Alarm.com asks for 2FA: `409 {"ok":false,"error":"2fa_required","needs":"2fa"}`. `/alarm/status` still returns HTTP 200 with `stale` / `error` on a failed read, as before.
+
+No new secrets or bindings. Existing Worker secrets `HUE_CLIENT_ID`, `HUE_CLIENT_SECRET`, `ADC_USERNAME`, `ADC_PASSWORD` and `ADC_MFA_COOKIE` are enough. Deploy from `relay/` with `npx wrangler deploy` after merge. This change does not deploy itself.
+
 ## Deploy (free Cloudflare Workers plan)
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/phoneapp12-cell/car-app-preview/tree/main/relay)
@@ -95,6 +132,10 @@ Check it: open `https://…workers.dev/health` – it should say `{"ok":true,...
 ## Files
 
 - `src/relay.js` – routing (standard Request/Response, no dependencies)
+- `src/hue.js` – Philips Hue lights, colour, warmth, sensors
+- `src/alarm.js` – ADT NZ / Alarm.com status plus arm and disarm
+- `test/hue.test.mjs` – `node test/hue.test.mjs`
+- `test/alarm.test.mjs` – `node test/alarm.test.mjs`
 - `src/mail.js` – Gmail and Outlook code exchange (PKCE). No mailbox contents.
 - `test/mail.test.mjs` – `node test/mail.test.mjs`
 - `src/worker.js` – Cloudflare Workers entry
