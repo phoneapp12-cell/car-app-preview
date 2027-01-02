@@ -8,6 +8,7 @@
 (function (root) {
   const STORE_KEY = 'todos';
   const SHARED_URL = 'https://due-dates-calendar-relay.phoneapp12.workers.dev/shared-todo';
+  const PRIORITISED_TODO_URL = 'https://prioritised-todo.apps.grok.bot';
   const SKIP_LISTS = { '#lists': 1, Appointments: 1 };
   const ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
 
@@ -55,6 +56,39 @@
     if (!member) return true;
     const first = String(member.name || '').trim().split(/\s+/)[0].toLowerCase();
     return first === 'sarah';
+  }
+  /* Shane-only shortcut to the standalone Prioritised To Do app.
+     Same gate as other Shane-only Info Book bits: PRIVATE_OK (no family link, or admin)
+     so a non-admin cannot see it by renaming themselves Shane, then IS_SHANE / admin named Shane.
+     No Prioritised To Do items, bills or other personal data are read into Info Book. */
+  function memberRecord(env) {
+    if (env && Object.prototype.hasOwnProperty.call(env, 'MEMBER')) return env.MEMBER;
+    try { if (typeof MEMBER !== 'undefined') return MEMBER; } catch (e) { }
+    try { return JSON.parse(root.localStorage.getItem('mf.member') || 'null'); } catch (e) { return null; }
+  }
+  function shaneOnlyPrioritised(env) {
+    env = env || {};
+    const friend = env.IS_FRIEND !== undefined ? !!env.IS_FRIEND : (typeof IS_FRIEND !== 'undefined' && !!IS_FRIEND);
+    if (friend) return false;
+    const member = memberRecord(env);
+    let privateOk;
+    if (env.PRIVATE_OK !== undefined) privateOk = !!env.PRIVATE_OK;
+    else if (typeof PRIVATE_OK !== 'undefined') privateOk = !!PRIVATE_OK;
+    else privateOk = !member || !!(member.id && !member.pending && member.role === 'admin');
+    if (!privateOk) return false;
+    if (!member || !member.id || member.pending) return true;
+    if (typeof env.IS_SHANE === 'function') return !!env.IS_SHANE();
+    try { if (typeof IS_SHANE === 'function') return !!IS_SHANE(); } catch (e) { }
+    if (member.role !== 'admin') return false;
+    return /\bShane\b/i.test(String(member.name || '')) || !!member.shane;
+  }
+  function prioritisedTodoCardHtml(env) {
+    if (!shaneOnlyPrioritised(env)) return '';
+    return `<a class="td-prio" href="${PRIORITISED_TODO_URL}" target="_blank" rel="noopener noreferrer"><b>Prioritised To Do</b><small>Open your private list</small></a>`;
+  }
+  function prioritisedTodoMenuHtml(env) {
+    if (!shaneOnlyPrioritised(env)) return '';
+    return `<a class="mfopt" href="${PRIORITISED_TODO_URL}" target="_blank" rel="noopener noreferrer"><span class="mfe" aria-hidden="true">📋</span><span>Prioritised To Do</span></a>`;
   }
   function actorOf(member, flags) {
     if (householdUser(member, flags) && member && String(member.name || '').trim().split(/\s+/)[0].toLowerCase() === 'sarah') return 'sarah';
@@ -222,9 +256,10 @@
   }
 
   const api = {
-    STORE_KEY, SHARED_URL, SKIP_LISTS, nzToday, addDaysIso, compactIso, itemTime, isTodoItem,
+    STORE_KEY, SHARED_URL, PRIORITISED_TODO_URL, SKIP_LISTS, nzToday, addDaysIso, compactIso, itemTime, isTodoItem,
     householdUser, actorOf, uid, cleanItem, splitItems, dueKind, dueLabel, prettyDate, todayAndOverdue,
-    icsEscape, icsFold, icsForTodo, googleCalUrl, eventDates, applyChange, pendingPayload, aucklandMs
+    icsEscape, icsFold, icsForTodo, googleCalUrl, eventDates, applyChange, pendingPayload, aucklandMs,
+    shaneOnlyPrioritised, prioritisedTodoCardHtml, prioritisedTodoMenuHtml
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -466,6 +501,7 @@
     </details>` : '';
     return `<div class="tdwrap"><button type="button" class="backpill" data-tdclose>← Back to feed</button>
       <header class="td-hd"><h2>To-do</h2><p class="td-sub">${esc(whoLine())}</p></header>
+      ${prioritisedTodoCardHtml()}
       ${err && err === 'offline' ? '<p class="td-warn">Couldn’t reach the shared list just now. Changes are kept on this phone and will sync when you next open My App.</p>' : ''}
       ${need ? empty : ''}
       ${edit ? formHtml() : (need ? '' : `<button type="button" class="btn pri td-add" data-tdnew>Add a to-do</button>`)}

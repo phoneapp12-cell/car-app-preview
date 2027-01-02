@@ -51,6 +51,30 @@ test('to-do assets are wired into the feed shell, menu and service worker', () =
   assert.match(css, /--ink/);
 });
 
+test('Prioritised To Do shortcut is Shane-only and never shows bill data', () => {
+  const T = load();
+  assert.equal(T.PRIORITISED_TODO_URL, 'https://prioritised-todo.apps.grok.bot');
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: null, PRIVATE_OK: true }), true);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm1', name: 'Shane', role: 'admin' }, PRIVATE_OK: true, IS_SHANE: () => true }), true);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm1', name: 'Shane', role: 'admin', shane: 1 }, PRIVATE_OK: true }), true);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm2', name: 'Sarah', role: 'member' }, PRIVATE_OK: false }), false);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm3', name: 'Cass', role: 'member' }, PRIVATE_OK: false }), false);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm4', name: 'Shane', role: 'member' }, PRIVATE_OK: false }), false);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm5', name: 'Jo', role: 'friend' }, PRIVATE_OK: false, IS_FRIEND: true }), false);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { id: 'm6', name: 'Admin', role: 'admin' }, PRIVATE_OK: true, IS_SHANE: () => false }), false);
+  assert.equal(T.shaneOnlyPrioritised({ MEMBER: { tok: 'x', pending: 1 }, PRIVATE_OK: false }), false);
+  const shaneCard = T.prioritisedTodoCardHtml({ MEMBER: { id: 'm1', name: 'Shane', role: 'admin' }, PRIVATE_OK: true, IS_SHANE: () => true });
+  assert.match(shaneCard, /Prioritised To Do/);
+  assert.match(shaneCard, /https:\/\/prioritised-todo\.apps\.grok\.bot/);
+  assert.doesNotMatch(shaneCard, /\$75|electricity|overdue|bill/i);
+  assert.equal(T.prioritisedTodoCardHtml({ MEMBER: { id: 'm2', name: 'Sarah', role: 'member' }, PRIVATE_OK: false }), '');
+  assert.equal(T.prioritisedTodoMenuHtml({ MEMBER: { id: 'm3', name: 'Cass', role: 'member' }, PRIVATE_OK: false }), '');
+  assert.match(src, /shaneOnlyPrioritised/);
+  assert.match(todayJs, /prioritisedTodoMenuHtml/);
+  assert.match(appJs, /prioritisedTodoMenuHtml/);
+  assert.doesNotMatch(html, /prioritised-todo\.apps\.grok\.bot/);
+});
+
 test('Shane and Sarah are household users; other members and friends are not', () => {
   const T = load();
   assert.equal(T.householdUser(null, {}), true);

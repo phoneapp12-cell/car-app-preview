@@ -1,7 +1,7 @@
 /* Info Book – Shane's private photo and video feed. No likes counts, comments, followers or sharing.
    Thumbs up / down are saved on this phone only (localStorage) and only change the order of this feed. */
 'use strict';
-const APP_VERSION = '1.9.320';
+const APP_VERSION = '1.9.321';
 const FEED_URL = 'https://shane-my-feed-data.phoneapp12.workers.dev/feed.json';
 const MY_APP = '../'; // Info Book lives at My App's address + feed/, so My App is one level up
 const TOPICS = [
@@ -1396,7 +1396,8 @@ function mfDrawer(open) {
   // 1.9.123 content topics live only inside the Interests submenu
   const keepNav = new Set(['life', 'family', 'photos', 'liked']);
   const browse = topicList().filter(t => keepNav.has(t[0]));
-  const br = `<p class="mfsec">Browse</p><button type="button" class="mfopt" data-calopen="1"><span class="mfe">📅</span><span>Calendar</span></button><button type="button" class="mfopt" data-todoopen="1"><span class="mfe">✅</span><span>To-do</span></button>${intSub()}${gameSub()}` + browse.map(t =>
+  const prioTodo = (window.ibTodos && typeof ibTodos.prioritisedTodoMenuHtml === 'function') ? ibTodos.prioritisedTodoMenuHtml() : '';
+  const br = `<p class="mfsec">Browse</p><button type="button" class="mfopt" data-calopen="1"><span class="mfe">📅</span><span>Calendar</span></button><button type="button" class="mfopt" data-todoopen="1"><span class="mfe">✅</span><span>To-do</span></button>${prioTodo}${intSub()}${gameSub()}` + browse.map(t =>
     `<button type="button" class="mfopt${tab===t[0]?' on':''}" data-mftab="${t[0]}"><span class="mfe">${t[2]}</span><span>${esc(t[1])}${t[0]==='family'&&typeof famNewLikes==='function'&&famNewLikes()?' · new':''}</span>${tab===t[0]?'<i>✓</i>':''}</button>`
   ).join('') + `<button type="button" class="mfopt${tab==='all'?' on':''}" data-mftab="all"><span class="mfe">✨</span><span>All feed</span>${tab==='all'?'<i>✓</i>':''}</button>`;
   extra.innerHTML = br + x;
