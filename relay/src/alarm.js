@@ -6,11 +6,12 @@ import { cacheGet, cachePut, cacheDel } from './kvguard.js';
 const B = 'https://www.alarm.com';
 const KV = 'alarm-v1', CACHE_MS = 60000, SESS_MS = 20 * 60000;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36';
-async function hueOwner(env) { try { const r = await env.EVENTS_KV.get('hue-v1', { type: 'json' }); return r && r.owner || ''; } catch (e) { return ''; } }
+async function hueOwners(env) { try { const r = await env.EVENTS_KV.get('hue-v1', { type: 'json' }); const out = []; if (r && typeof r.owner === 'string' && r.owner) out.push(r.owner); if (r && Array.isArray(r.owners)) for (const o of r.owners) if (typeof o === 'string' && o) out.push(o); return out; } catch (e) { return []; } }
 async function keyOk(env, key) {
   if (typeof key !== 'string' || !/^[a-f0-9]{48}$/.test(key)) return false;
   const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hue-v1:' + key));
-  return [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('') === (await hueOwner(env));
+  const hex = [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
+  return (await hueOwners(env)).includes(hex);
 }
 async function load(env) { try { return await env.EVENTS_KV.get(KV, { type: 'json' }) || {}; } catch (e) { return {}; } }
 async function save(env, rec) { const { cache, ...keep } = rec || {}; await env.EVENTS_KV.put(KV, JSON.stringify(keep)); }

@@ -10,12 +10,12 @@ const P_REDIR = 'panasonic-iot-cfc://authglb.digital.panasonic.com/android/com.p
 const KV = 'heat-v1', CACHE_MS = 120000;
 const rnd = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[b % 62]).join(''); };
 const sha = async s => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return btoa(String.fromCharCode(...new Uint8Array(d))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); };
-async function hueOwner(env) { try { const r = await env.EVENTS_KV.get('hue-v1', { type: 'json' }); return r && r.owner || ''; } catch (e) { return ''; } }
+async function hueOwners(env) { try { const r = await env.EVENTS_KV.get('hue-v1', { type: 'json' }); const out = []; if (r && typeof r.owner === 'string' && r.owner) out.push(r.owner); if (r && Array.isArray(r.owners)) for (const o of r.owners) if (typeof o === 'string' && o) out.push(o); return out; } catch (e) { return []; } }
 async function keyOk(env, key) {
   if (typeof key !== 'string' || !/^[a-f0-9]{48}$/.test(key)) return false;
   const dig = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hue-v1:' + key));
   const hex = [...new Uint8Array(dig)].map(b => b.toString(16).padStart(2, '0')).join('');
-  return hex === (await hueOwner(env));
+  return (await hueOwners(env)).includes(hex);
 }
 async function load(env) { try { return await env.EVENTS_KV.get(KV, { type: 'json' }) || {}; } catch (e) { return {}; } }
 async function save(env, rec) { const { cache, ...keep } = rec || {}; await env.EVENTS_KV.put(KV, JSON.stringify(keep)); }

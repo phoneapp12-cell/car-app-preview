@@ -231,7 +231,7 @@ const MESSAGES = {
 
 function allowedOrigins(env) {
   const extra = String((env && env.EXTRA_ORIGINS) || '').split(',').map(s => s.trim()).filter(Boolean);
-  return [String((env && env.ALLOWED_ORIGIN) || DEFAULT_ORIGIN), ...extra];
+  return [String((env && env.ALLOWED_ORIGIN) || DEFAULT_ORIGIN), ...extra, 'https://smart-house.apps.grok.bot']; // Smart House app
 }
 
 function corsHeaders(origin, env) {

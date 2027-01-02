@@ -11,6 +11,33 @@ const APP_URL_OLD = 'https://phoneapp12-cell.github.io/car-app-preview/#lights',
 import { movedAt } from './move.js';
 const appUrl = async env => (await movedAt(env)) ? APP_URL_NEW : APP_URL_OLD; // 2.27.47: back to whichever address he uses
 
+// Smart House link fix: where to send the browser back after Hue sign-in.
+const RETURN_ORIGINS = ['https://smart-house.apps.grok.bot', 'https://shane-my-app.pages.dev'];
+function safeReturnTo(raw) {
+  if (typeof raw !== 'string' || !raw || raw.length > 500 || /[\s\\<>"'`\u0000-\u001f\u007f]/.test(raw)) return null;
+  let u; try { u = new URL(raw); } catch (e) { return null; }
+  if (u.protocol !== 'https:' || !RETURN_ORIGINS.includes(u.origin) || u.username || u.password) return null;
+  if (!raw.startsWith(u.origin + '/') && raw !== u.origin) return null; // no odd prefix tricks
+  return u.origin + u.pathname + u.search + u.hash;
+}
+function parseHueState(raw) {
+  if (typeof raw !== 'string' || !raw) return null;
+  if (/^[a-f0-9]{64}$/.test(raw)) return { owner: raw, returnTo: null }; // legacy: plain owner hash
+  try { const j = JSON.parse(raw); if (j && typeof j.owner === 'string' && /^[a-f0-9]{64}$/.test(j.owner)) return { owner: j.owner, returnTo: safeReturnTo(j.returnTo) }; } catch (e) { }
+  return null;
+}
+function hueRedirect(base, params) {
+  const u = new URL(base);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  return Response.redirect(u.toString(), 302);
+}
+function ownerHashes(rec) {
+  const out = [];
+  if (rec && typeof rec.owner === 'string' && rec.owner) out.push(rec.owner);
+  if (rec && Array.isArray(rec.owners)) for (const o of rec.owners) if (typeof o === 'string' && o && !out.includes(o)) out.push(o);
+  return out;
+}
+
 const ready = env => !!(env && env.HUE_CLIENT_ID && env.HUE_CLIENT_SECRET && env.EVENTS_KV);
 async function sha(s) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hue-v1:' + s)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function rand(n = 24) { const a = new Uint8Array(n); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -104,19 +131,34 @@ export async function hueRoute(path, request, env, f, okOrigin, reply) {
   if (path === '/hue/callback') {
     if (!ready(env)) return new Response('Philips Hue is not set up yet.', { status: 503 });
     const st = url.searchParams.get('state') || '', code = url.searchParams.get('code') || '';
-    const owner = /^[a-f0-9]{48}$/.test(st) ? await env.EVENTS_KV.get('hue-state:' + st) : null;
-    if (!owner || !code) return Response.redirect(await appUrl(env), 302);
+    const rawState = /^[a-f0-9]{48}$/.test(st) ? await env.EVENTS_KV.get('hue-state:' + st) : null;
+    const state = parseHueState(rawState);
+    const base = (state && state.returnTo) || (await appUrl(env));
+    const fail = reason => hueRedirect(base, { hue: 'error', reason });
+    if (!rawState) return fail('expired_state');
+    if (!state) return fail('bad_state');
     await env.EVENTS_KV.delete('hue-state:' + st);
+    const hueErr = url.searchParams.get('error');
+    if (hueErr) return fail(/^[a-z0-9_]{1,40}$/i.test(hueErr) ? 'hue_' + hueErr.toLowerCase() : 'hue_denied');
+    if (!code) return fail('missing_code');
+    const owner = state.owner;
     try {
-      const t = await tokenCall(env, { grant_type: 'authorization_code', code }, f);
+      let t;
+      try { t = await tokenCall(env, { grant_type: 'authorization_code', code }, f); } catch (e) { return fail('token_error'); }
       const h = { Authorization: 'Bearer ' + t.access, 'Content-Type': 'application/json' };
       await f(HUE + '/route/api/0/config', { method: 'PUT', headers: h, body: JSON.stringify({ linkbutton: true }) }); // remote "press the link button"
       const r = await f(HUE + '/route/api', { method: 'POST', headers: h, body: JSON.stringify({ devicetype: 'myapp#relay' }) });
-      const j = await r.json(); const appkey = j && j[0] && j[0].success && j[0].success.username;
-      if (!appkey) throw new Error('no_app_key');
-      await env.EVENTS_KV.put(KV_KEY, JSON.stringify({ ...t, appkey, owner, linkedAt: new Date().toISOString() }));
-      return Response.redirect(await appUrl(env), 302);
-    } catch (e) { return Response.redirect(await appUrl(env), 302); }
+      const j = await r.json();
+      const appkey = j && j[0] && j[0].success && j[0].success.username;
+      if (!appkey) return fail('no_app_key');
+      // Keep every app that has linked: merge this owner into owners alongside the existing owner(s).
+      const prev = await load(env);
+      const owners = ownerHashes(prev);
+      if (!owners.includes(owner)) owners.push(owner);
+      const primary = (prev && typeof prev.owner === 'string' && prev.owner) || owner;
+      await env.EVENTS_KV.put(KV_KEY, JSON.stringify({ ...t, appkey, owner: primary, owners, linkedAt: new Date().toISOString() }));
+      return hueRedirect(base, { hue: 'linked' });
+    } catch (e) { return fail('callback_failed'); }
   }
   // Everything else is called by the app: POST, allowed Origin, JSON body with the phone's key.
   if (request.method !== 'POST') return reply(405, { error: 'post_only' });
@@ -125,11 +167,12 @@ export async function hueRoute(path, request, env, f, okOrigin, reply) {
   let body = {}; try { const raw = await request.text(); if (raw.length > 4000) return reply(413, { error: 'too_large' }); body = raw ? JSON.parse(raw) : {}; } catch (e) { return reply(400, { error: 'bad_request' }); }
   if (path === '/hue/start') {
     const key = rand(24), st = rand(24);
-    await env.EVENTS_KV.put('hue-state:' + st, await sha(key), { expirationTtl: 900 });
+    const returnTo = safeReturnTo(body.returnTo);
+    await env.EVENTS_KV.put('hue-state:' + st, JSON.stringify({ owner: await sha(key), returnTo }), { expirationTtl: 900 });
     return reply(200, { setup: true, key, url: new URL('/hue/login?state=' + st, request.url).toString() });
   }
   const rec = await load(env);
-  const mine = rec && typeof body.key === 'string' && /^[a-f0-9]{48}$/.test(body.key) && (await sha(body.key)) === rec.owner;
+  const mine = rec && typeof body.key === 'string' && /^[a-f0-9]{48}$/.test(body.key) && ownerHashes(rec).includes(await sha(body.key));
   if (path === '/hue/status') return reply(200, { setup: true, linked: !!mine });
   if (!mine) return reply(200, { setup: true, linked: false });
   try {
