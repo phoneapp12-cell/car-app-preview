@@ -321,6 +321,7 @@
     m.innerHTML = `<div class="today-page"><h1>${esc(name ? 'Hello, ' + name + '.' : 'You.')}</h1>
       <p class="lede">Your feed and settings.</p>
       ${typeof PRIVATE_OK !== 'undefined' && PRIVATE_OK ? `<button type="button" class="btn" data-tab="life" style="margin-bottom:10px">📌 For You</button>` : ''}
+      ${prioritisedTodoYouHtml()}
       <button type="button" class="btn pri" data-ib-open-settings>Open settings</button>
       </div>`;
   }
@@ -349,10 +350,19 @@
       return `<span class="today-cal-row"><em>✅</em><span><b>${esc(t.title)}</b><small>${esc(when || 'To-do')}</small></span></span>`;
     });
   }
+  function shanePrioritisedOk() {
+    try { return !!(window.ibTodos && typeof ibTodos.shaneOnlyPrioritised === 'function' && ibTodos.shaneOnlyPrioritised()); } catch (e) { return false; }
+  }
+  function prioritisedTodoYouHtml() {
+    if (!shanePrioritisedOk()) return '';
+    const url = (window.ibTodos && ibTodos.PRIORITISED_TODO_URL) || 'https://prioritised-todo.apps.grok.bot';
+    return `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;display:inline-flex;align-items:center;min-height:44px">📋 Prioritised To Do</a>`;
+  }
   function todoMenuBlock() {
     const rows = todoPreviewRows();
     const body = rows.length ? rows.join('') : `<span class="today-cal-empty">Today’s and overdue to-dos show here</span>`;
-    return `<p class="mfsec">To-do</p><div class="mf-cal"><button type="button" class="today-cal today-todo" data-todoopen="1"><span class="today-cal-hd"><span class="mfe" aria-hidden="true">✅</span><b>To-do</b></span>${body}</button></div>`;
+    const prio = shanePrioritisedOk() && window.ibTodos && typeof ibTodos.prioritisedTodoMenuHtml === 'function' ? ibTodos.prioritisedTodoMenuHtml() : '';
+    return `<p class="mfsec">To-do</p><div class="mf-cal"><button type="button" class="today-cal today-todo" data-todoopen="1"><span class="today-cal-hd"><span class="mfe" aria-hidden="true">✅</span><b>To-do</b></span>${body}</button></div>${prio}`;
   }
   function todoHomeCardHtml() {
     const rows = todoPreviewRows();
